@@ -206,8 +206,9 @@ function BookingView({ booking }: { booking: PublicBooking }) {
 
       {confirmed ? (
         <p className="mt-6 text-sm leading-relaxed text-muted">
-          Le récapitulatif part vers {booking.email} si le service email est
-          configuré. Annulation gratuite jusqu&apos;à 12 h avant la séance.
+          Le récapitulatif part vers votre adresse email ({booking.email}) si le
+          service email est configuré. Annulation gratuite jusqu&apos;à 12 h avant
+          la séance.
         </p>
       ) : null}
 
