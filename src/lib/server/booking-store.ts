@@ -355,6 +355,50 @@ function makeCode(existing: Set<string>) {
   return `BIT-2027-${randomUUID().slice(0, 4).toUpperCase()}`;
 }
 
+function hasSlotCapacity(
+  store: StoreFile,
+  slot: Pick<SlotDefinition, "slotId" | "dateIso" | "slotIndex">,
+) {
+  const activeForSlot = store.bookings.filter(
+    (booking) => booking.slotId === slot.slotId && isActiveBooking(booking),
+  );
+  const baseline = demoBooked(slot.dateIso, slot.slotIndex);
+  return baseline + activeForSlot.length < CAPACITY;
+}
+
+function buildBooking(
+  store: StoreFile,
+  slot: SlotDefinition,
+  contact: ReturnType<typeof validateContact>,
+  now: number,
+  status: "confirmed" | "pending",
+  expiresAt: string | null,
+): Booking {
+  const nowIso = new Date(now).toISOString();
+  return {
+    id: randomUUID(),
+    code: makeCode(new Set(store.bookings.map((item) => item.code))),
+    slotId: slot.slotId,
+    dateIso: slot.dateIso,
+    dateLong: slot.dateLong,
+    time: slot.time,
+    format: slot.format,
+    course: slot.course,
+    coach: slot.coach,
+    duration: slot.duration,
+    price: PRICE,
+    name: contact.name,
+    email: contact.email,
+    phone: contact.phone,
+    status,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    expiresAt,
+    stripeSessionId: null,
+    stripePaymentIntentId: null,
+  };
+}
+
 async function readSwept(): Promise<StoreFile> {
   const store = await readStore();
   if (!sweep(store)) {
@@ -385,43 +429,16 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
   return withStoreLock(async () => {
     const store = await readStore();
     const now = Date.now();
-    const nowIso = new Date(now).toISOString();
 
     if (sweep(store, now)) {
       await writeStore(store);
     }
 
-    const activeForSlot = store.bookings.filter(
-      (booking) => booking.slotId === slot.slotId && isActiveBooking(booking),
-    );
-    const baseline = demoBooked(slot.dateIso, slot.slotIndex);
-
-    if (baseline + activeForSlot.length >= CAPACITY) {
+    if (!hasSlotCapacity(store, slot)) {
       throw new BookingStoreError("Ce créneau est complet.", "SLOT_FULL", 409);
     }
 
-    const booking: Booking = {
-      id: randomUUID(),
-      code: makeCode(new Set(store.bookings.map((item) => item.code))),
-      slotId: slot.slotId,
-      dateIso: slot.dateIso,
-      dateLong: slot.dateLong,
-      time: slot.time,
-      format: slot.format,
-      course: slot.course,
-      coach: slot.coach,
-      duration: slot.duration,
-      price: PRICE,
-      name: contact.name,
-      email: contact.email,
-      phone: contact.phone,
-      status: "confirmed",
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      expiresAt: null,
-      stripeSessionId: null,
-      stripePaymentIntentId: null,
-    };
+    const booking = buildBooking(store, slot, contact, now, "confirmed", null);
 
     store.bookings.push(booking);
     await writeStore(store);
@@ -490,43 +507,23 @@ export async function createPendingBooking(
   return withStoreLock(async () => {
     const store = await readStore();
     const now = Date.now();
-    const nowIso = new Date(now).toISOString();
 
     if (sweep(store, now)) {
       await writeStore(store);
     }
 
-    const activeForSlot = store.bookings.filter(
-      (booking) => booking.slotId === slot.slotId && isActiveBooking(booking),
-    );
-    const baseline = demoBooked(slot.dateIso, slot.slotIndex);
-
-    if (baseline + activeForSlot.length >= CAPACITY) {
+    if (!hasSlotCapacity(store, slot)) {
       throw new BookingStoreError("Ce créneau est complet.", "SLOT_FULL", 409);
     }
 
-    const booking: Booking = {
-      id: randomUUID(),
-      code: makeCode(new Set(store.bookings.map((item) => item.code))),
-      slotId: slot.slotId,
-      dateIso: slot.dateIso,
-      dateLong: slot.dateLong,
-      time: slot.time,
-      format: slot.format,
-      course: slot.course,
-      coach: slot.coach,
-      duration: slot.duration,
-      price: PRICE,
-      name: contact.name,
-      email: contact.email,
-      phone: contact.phone,
-      status: "pending",
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      expiresAt: new Date(now + holdMinutes * 60 * 1000).toISOString(),
-      stripeSessionId: null,
-      stripePaymentIntentId: null,
-    };
+    const booking = buildBooking(
+      store,
+      slot,
+      contact,
+      now,
+      "pending",
+      new Date(now + holdMinutes * 60 * 1000).toISOString(),
+    );
 
     store.bookings.push(booking);
     await writeStore(store);
@@ -599,11 +596,12 @@ export async function confirmBookingBySession(
 
     if (booking.status !== "pending") {
       const slotIndex = Number(booking.slotId.split("-").pop() ?? "0");
-      const activeForSlot = store.bookings.filter(
-        (item) => item.slotId === booking.slotId && isActiveBooking(item),
-      );
-      const baseline = demoBooked(booking.dateIso, slotIndex);
-      if (baseline + activeForSlot.length >= CAPACITY) {
+      const hasCapacity = hasSlotCapacity(store, {
+        slotId: booking.slotId,
+        dateIso: booking.dateIso,
+        slotIndex,
+      });
+      if (!hasCapacity) {
         return { booking, newlyConfirmed: false };
       }
     }
