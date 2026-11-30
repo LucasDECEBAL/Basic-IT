@@ -69,6 +69,17 @@ test("expired holds no longer block admin deletion or clearing", async () => {
   assert.equal((await read()).bookings.length, 0);
 });
 
+test("slotIndex is persisted and legacy bookings are normalized from their time", async () => {
+  const booking = await store.createBooking(input);
+  assert.equal(booking.slotIndex, index);
+  const data = await read();
+  assert.equal(data.bookings[0].slotIndex, index);
+  delete data.bookings[0].slotIndex;
+  data.bookings[0].slotId = "legacy-slot";
+  await writeFile(process.env.BOOKINGS_FILE, JSON.stringify(data));
+  assert.equal((await store.getBookingById(booking.id)).slotIndex, index);
+});
+
 test("saved bookings survive a fresh server process", async () => {
   const booking = await store.createBooking(input);
   const child = spawnSync(process.execPath, ["--import", "./tests/register.mjs", "--input-type=module", "-e",

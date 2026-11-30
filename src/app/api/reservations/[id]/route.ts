@@ -16,6 +16,12 @@ function paymentIntentId(session: {
     : (session.payment_intent?.id ?? null);
 }
 
+function maskEmail(email: string) {
+  const separator = email.lastIndexOf("@");
+  if (separator <= 0 || separator === email.length - 1) return "***";
+  return `${email.slice(0, 1)}***@${email.slice(separator + 1)}`;
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -93,7 +99,7 @@ export async function GET(
           time: booking.time,
           price: booking.price,
           name: booking.name,
-          email: booking.email,
+          email: maskEmail(booking.email),
         },
       },
       { headers: NO_STORE_HEADERS },
