@@ -30,6 +30,17 @@ const LOCK_FILE = `${DATA_FILE}.lock`;
 const LOCK_TIMEOUT_MS = 5_000;
 const LOCK_STALE_MS = 10_000;
 const INACTIVE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+const CANCELLATION_WINDOW_MS = 24 * 60 * 60 * 1000;
+const studioClockParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: STUDIO_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
 
 type StoreFile = {
   version: 1;
@@ -332,6 +343,41 @@ function resolveSlot(dateIso: string, time: string): SlotDefinition {
   };
 }
 
+function studioUtcOffset(timestamp: number) {
+  const parts = Object.fromEntries(
+    studioClockParts.formatToParts(new Date(timestamp)).map(({ type, value }) => [type, value]),
+  );
+  const studioTimestamp = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour),
+    Number(parts.minute),
+    Number(parts.second),
+  );
+  return studioTimestamp - timestamp;
+}
+
+function bookingStartAt(booking: Booking) {
+  const wallTimestamp = Date.parse(`${booking.dateIso}T${booking.time}:00Z`);
+  if (!Number.isFinite(wallTimestamp)) {
+    throw invalid("Le créneau de cette réservation est invalide.");
+  }
+
+  // resolveSlot utilise l'heure du studio. On convertit cette heure locale en
+  // instant UTC pour appliquer un délai réel de 24 h, y compris au changement d'heure.
+  let startAt = wallTimestamp;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    startAt = wallTimestamp - studioUtcOffset(startAt);
+  }
+  return startAt;
+}
+
+export function isBookingCancellable(booking: Booking, now = Date.now()) {
+  if (booking.status !== "confirmed") return false;
+  return bookingStartAt(booking) - now >= CANCELLATION_WINDOW_MS;
+}
+
 function validateContact(input: CreateBookingInput) {
   const name = input.name.trim();
   const email = input.email.trim();
@@ -498,6 +544,49 @@ export async function getAvailabilityCounts(): Promise<Record<string, number>> {
 export async function getBookingById(id: string): Promise<Booking | null> {
   const store = await readSwept();
   return store.bookings.find((booking) => booking.id === id) ?? null;
+}
+
+export async function cancelBooking(id: string): Promise<Booking> {
+  return withStoreLock(async () => {
+    const store = await readStore();
+    const booking = store.bookings.find((item) => item.id === id);
+
+    if (!booking) {
+      throw new BookingStoreError("Réservation introuvable.", "NOT_FOUND", 404);
+    }
+
+    if (booking.status !== "confirmed") {
+      throw new BookingStoreError(
+        "Seule une réservation confirmée peut être annulée.",
+        "INVALID",
+        409,
+      );
+    }
+
+    const now = Date.now();
+    const startAt = bookingStartAt(booking);
+
+    if (startAt <= now) {
+      throw new BookingStoreError(
+        "Cette séance a déjà commencé.",
+        "INVALID",
+        409,
+      );
+    }
+
+    if (startAt - now < CANCELLATION_WINDOW_MS) {
+      throw new BookingStoreError(
+        "L'annulation gratuite n'est possible que jusqu'à 24 h avant la séance.",
+        "INVALID",
+        409,
+      );
+    }
+
+    booking.status = "cancelled";
+    booking.updatedAt = new Date(now).toISOString();
+    await writeStore(store);
+    return booking;
+  });
 }
 
 export async function createPendingBooking(
