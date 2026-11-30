@@ -1,22 +1,26 @@
 # Dépendances
 node_modules/
 .pnp
-.pnp.js
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
 # Next.js
 .next/
 next-env.d.ts
+/out/
 
 # Build (à la racine du dépôt uniquement : reveal.js a son propre dist/)
-/out/
 /dist/
 /build/
 *.tsbuildinfo
 
 # Variables d'environnement
-.env
-.env.local
-.env.*.local
+.env*
+!.env.example
 
 # Logs
 *.log
@@ -28,12 +32,24 @@ pnpm-debug.log*
 # Tests et couverture
 coverage/
 
+# Données runtime des réservations
+data/*.json
+data/*.lock
+data/*.tmp
+
+# Déploiement
+.vercel
+
 # OS et éditeurs
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+*.pem
+
+# Artefacts d'inspection d'outils
+.taste-skill/
 
 # Fichiers verrou Office (PowerPoint, Word, Excel)
 ~$*
