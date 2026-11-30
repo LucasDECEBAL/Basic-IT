@@ -3,6 +3,12 @@ import "server-only";
 import type { Booking } from "@/lib/bookings";
 import { isBookingCancellable } from "@/lib/server/booking-store";
 
+function maskEmail(email: string) {
+  const separator = email.lastIndexOf("@");
+  if (separator <= 0 || separator === email.length - 1) return "***";
+  return `${email.slice(0, 1)}***@${email.slice(separator + 1)}`;
+}
+
 export type PublicBooking = Pick<
   Booking,
   | "id"
@@ -32,7 +38,7 @@ export function toPublicBooking(booking: Booking): PublicBooking {
     time: booking.time,
     price: booking.price,
     name: booking.name,
-    email: booking.email,
+    email: maskEmail(booking.email),
     cancellable: isBookingCancellable(booking),
   };
 }
