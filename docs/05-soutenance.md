@@ -11,7 +11,7 @@
 | 8:30 – 10:00 | Chef de projet | Budget 20 000 € + planning + 5 jalons | Slides 10-11 | Tout tient, avec 10 % de marge |
 | 10:00 – 11:00 | Chef de projet | Méthode agile, 3 lots, suivi Trello | Slide 12 | Le besoin bouge, le client voit tôt |
 | 11:00 – 12:15 | Dev back | Risques et sécurité / RGPD | Slide 13 | Aucune donnée bancaire stockée chez nous |
-| 12:15 – 13:30 | Designer | KPI attendus à 3 mois | Slide 14 | 50 réservations/semaine, −50 % d'appels |
+| 12:15 – 13:30 | Designer | KPI attendus à 3 mois | Slide 14 | 30 clients récupérés/semaine, 80 réservations/semaine à S+8, −50 % d'appels |
 | 13:30 – 15:00 | Chef de projet | Fiche projet (laisser affichée) + conclusion | Slides 15-16 | « Ce site n'est pas une dépense : c'est 30 clients par semaine. » |
 
 > Si les questions sont **comprises** dans les 15 minutes : réduire la démo à 1 min 30 et garder 2 minutes de marge.
@@ -48,7 +48,7 @@
 | Dev front | 2 min 30 | Démontre, jamais de jargon |
 | Dev back | 1 min 15 | Rassure sur la sécurité |
 
-Le chef de projet ne parle jamais plus de 2 minutes d'affilée : il distribue la parole.
+Le chef de projet ne parle jamais plus de 3 minutes d'affilée : il distribue la parole.
 
 ## Questions probables et réponses
 
