@@ -627,6 +627,45 @@
   line-height: 1.4;
 }
 
+/* --- WBS et budget en trois blocs --- */
+
+.reveal .wbs-root {
+  margin: 0 0 0.35em;
+  color: var(--forest);
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.reveal .wbs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.reveal .wbs-grid .card {
+  padding: 0.45em 0.55em;
+  border-top: 3px solid var(--forest);
+}
+
+.reveal .wbs-grid .card h3 {
+  font-size: 0.58em;
+}
+
+.reveal .wbs-grid .card p {
+  font-size: 0.42em;
+  line-height: 1.35;
+}
+
+.reveal .budget-blocks .amount {
+  margin: 0 0 0.35em;
+  color: var(--forest);
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
 /* --- fiche projet (3 colonnes) --- */
 
 .reveal .fiche {
