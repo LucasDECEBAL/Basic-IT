@@ -6,6 +6,7 @@ export type Booking = {
   id: string;
   code: string;
   slotId: string;
+  slotIndex: number;
   dateIso: string;
   dateLong: string;
   time: string;
