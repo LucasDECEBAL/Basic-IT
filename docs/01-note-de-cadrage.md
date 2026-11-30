@@ -22,7 +22,7 @@ Résultat : l'accueil est saturé, les créneaux se remplissent mal et les prosp
 | Symptôme | Indicateur | Conséquence |
 |---|---|---|
 | Réservation en ligne impossible | 0 réservation web | Le client doit appeler pendant les heures d'ouverture |
-| Clients qui renoncent | Hypothèse de **50 / semaine**, issue de l'accueil, à confirmer en semaine 1 | ≈ 200 / mois, ≈ 2 400 / an |
+| Clients qui renoncent | Hypothèse de **50 / semaine**, issue de l'accueil, à confirmer en semaine 1 | ≈ 217 / mois, ≈ 2 600 / an |
 | Appels manqués | ≈ 20 / jour | Leads perdus, accueil saturé |
 | Visibilité | Aucune présence web | Image dégradée face aux salles concurrentes |
 

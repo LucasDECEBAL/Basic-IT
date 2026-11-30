@@ -11,7 +11,7 @@ Basic IT n'a aujourd'hui **aucun site web**. Toute la réservation passe par le 
 | Symptôme | Mesure |
 |---|---|
 | Réservation impossible en ligne | 0 réservation web |
-| Clients perdus chaque semaine | **50 / semaine** (≈ 200 / mois, ≈ 2 400 / an) |
+| Clients perdus chaque semaine | **50 / semaine** (≈ 217 / mois, ≈ 2 600 / an) |
 | Appels manqués à l'accueil | ≈ 20 / jour |
 | Image de marque | En retard sur les salles concurrentes digitalisées |
 

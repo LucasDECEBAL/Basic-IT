@@ -5,9 +5,9 @@
 | Temps | Qui | Contenu | Support | Message clé |
 |---|---|---|---|---|
 | 0:00 – 1:00 | Chef de projet | Pitch en une phrase + annonce du plan | Slides 1-2 | « 50 clients perdus par semaine, réglé en 12 semaines. » |
-| 1:00 – 4:00 | Chef de projet | Contexte, QQQQCP, problème chiffré, coût | Slides 3-5 | 2 400 clients/an, 52 000 € de CA manqué |
+| 1:00 – 4:00 | Chef de projet | Contexte, QQQQCP, problème chiffré, coût | Slides 3-5 | 2 600 clients/an, 52 000 € de CA manqué |
 | 4:00 – 6:00 | Designer | Parcours client en 4 écrans + maquettes | Slides 6-7 | Réserver en 3 clics, 24h/24 |
-| 6:00 – 8:30 | Dev front | Démo du site | Slides 8-9 | « Je viens de réserver un cours en 40 secondes. » |
+| 6:00 – 8:30 | Dev front | Démo du site | Slides 8-9 | « Je viens de réserver un cours en 30 secondes. » |
 | 8:30 – 10:00 | Chef de projet | WBS, budget 20 000 €, planning et 5 jalons | Slides 10-12 | Tout tient, avec 10 % de réserve |
 | 10:00 – 11:00 | Chef de projet | Méthode agile, 3 lots, suivi Trello | Slide 13 | Le besoin bouge, le client voit tôt |
 | 11:00 – 12:15 | Dev back | Risques et sécurité / RGPD | Slide 14 | Aucune donnée bancaire stockée chez nous |
@@ -38,7 +38,7 @@
 
 ## Script oral — 30 secondes
 
-> « Basic IT, c'est notre salle : 20 salariés, et jusqu'ici aucun site web. Concrètement, nos clients ne pouvaient réserver qu'en appelant, et nous perdions 50 clients par semaine — 2 400 par an. Nous avons donc décidé de créer **notre propre site**, avec notre équipe interne de 4 personnes : un site vitrine, la réservation en ligne et le paiement, plus un back-office pour nos 20 salariés. Pas d'application : un site responsive suffit. Budget : 20 000 €. Délai : 12 semaines, du 4 janvier au 26 mars 2027. Objectif : récupérer 30 des 50 clients perdus chaque semaine. »
+> « Basic IT, c'est notre salle : 20 salariés, et jusqu'ici aucun site web. Concrètement, nos clients ne pouvaient réserver qu'en appelant, et nous perdions 50 clients par semaine — 2 600 par an. Nous avons donc décidé de créer **notre propre site**, avec notre équipe interne de 4 personnes : un site vitrine, la réservation en ligne et le paiement, plus un back-office pour nos 20 salariés. Pas d'application : un site responsive suffit. Budget : 20 000 €. Délai : 12 semaines, du 4 janvier au 26 mars 2027. Objectif : récupérer 30 des 50 clients perdus chaque semaine. »
 
 ## Répartition de la parole
 
