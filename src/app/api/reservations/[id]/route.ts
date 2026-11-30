@@ -6,6 +6,7 @@ import {
 } from "@/lib/server/booking-store";
 import { NO_STORE_HEADERS } from "@/lib/server/http";
 import { sendBookingEmails } from "@/lib/server/mailer";
+import { toPublicBooking } from "@/lib/server/public-booking";
 import { StripeConfigError, getStripe } from "@/lib/server/stripe";
 
 function paymentIntentId(session: {
@@ -82,20 +83,7 @@ export async function GET(
     }
 
     return NextResponse.json(
-      {
-        booking: {
-          id: booking.id,
-          code: booking.code,
-          status: booking.status,
-          course: booking.course,
-          coach: booking.coach,
-          dateLong: booking.dateLong,
-          time: booking.time,
-          price: booking.price,
-          name: booking.name,
-          email: booking.email,
-        },
-      },
+      { booking: toPublicBooking(booking) },
       { headers: NO_STORE_HEADERS },
     );
   } catch (error) {
