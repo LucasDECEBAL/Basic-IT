@@ -43,7 +43,8 @@ Enveloppe maximale : **20 000 €**. Le total ci-dessous fait exactement 20 000 
 | Panier moyen | 20 € |
 | CA manqué par semaine (hypothèse) | 1 000 € |
 | CA manqué par an | ≈ 52 000 € |
+| CA récupéré par mois | 4 000 € |
 | Budget du projet | 20 000 € |
-| **Délai d'amortissement** | **< 5 mois** |
+| **Délai d'amortissement** | **environ 5 mois** |
 
-Argument de soutenance : le site n'est pas une dépense de 20 000 €, c'est la récupération d'environ 52 000 € de chiffre d'affaires par an.
+Argument de soutenance : le site n'est pas une dépense de 20 000 €, c'est la récupération d'environ 4 000 € de chiffre d'affaires par mois.

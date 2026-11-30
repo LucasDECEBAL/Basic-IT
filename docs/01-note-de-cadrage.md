@@ -34,7 +34,7 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 - Sur la base de l'hypothèse retenue : **1 000 € / semaine**
 - Soit **≈ 52 000 € de chiffre d'affaires manqué par an**
 
-**Retour sur investissement** : un budget de 20 000 € est amorti en **moins de 5 mois** de CA récupéré.
+**Retour sur investissement** : à raison de 4 000 € de chiffre d'affaires récupéré par mois, un budget de 20 000 € est amorti en **environ 5 mois**.
 
 ## 4. Pitch du projet
 
