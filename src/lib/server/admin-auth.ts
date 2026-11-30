@@ -2,9 +2,15 @@ import "server-only";
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import {
+  ADMIN_COOKIE,
+  ADMIN_SESSION_DURATION_MS,
+  adminSessionMessage,
+  formatAdminSession,
+  parseAdminSession,
+} from "@/lib/admin-session";
 
-export const ADMIN_COOKIE = "basic-it-admin";
-const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
+export { ADMIN_COOKIE } from "@/lib/admin-session";
 
 function adminPassword() {
   return process.env.ADMIN_PASSWORD?.trim() ?? "";
@@ -14,6 +20,7 @@ export function isAdminConfigured() {
   return adminPassword().length >= 8;
 }
 
+// La signature reste ici pour utiliser node:crypto côté serveur, sans imposer cette dépendance au proxy.
 function sign(value: string) {
   const key = createHash("sha256").update(adminPassword()).digest();
   return createHmac("sha256", key).update(value).digest("hex");
@@ -30,20 +37,16 @@ export function checkAdminPassword(candidate: string) {
 }
 
 export function createAdminSession() {
-  const expiresAt = Date.now() + SESSION_DURATION_MS;
-  return `${expiresAt}.${sign(`admin:${expiresAt}`)}`;
+  const expiresAt = Date.now() + ADMIN_SESSION_DURATION_MS;
+  return formatAdminSession(expiresAt, sign(adminSessionMessage(expiresAt)));
 }
 
 export function verifyAdminSession(value: string | undefined) {
-  if (!value) return false;
+  const session = parseAdminSession(value, Date.now());
+  if (!session) return false;
 
-  const [expiresRaw, signature] = value.split(".");
-  if (!expiresRaw || !signature) return false;
-
-  const expiresAt = Number(expiresRaw);
-  if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
-
-  const expected = sign(`admin:${expiresAt}`);
+  const { expiresAt, signature } = session;
+  const expected = sign(adminSessionMessage(expiresAt));
   if (signature.length !== expected.length) return false;
 
   return timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
@@ -60,6 +63,6 @@ export function adminCookieOptions() {
     sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: Math.floor(SESSION_DURATION_MS / 1000),
+    maxAge: Math.floor(ADMIN_SESSION_DURATION_MS / 1000),
   };
 }

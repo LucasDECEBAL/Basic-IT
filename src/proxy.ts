@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  ADMIN_COOKIE,
+  adminSessionMessage,
+  parseAdminSession,
+} from "@/lib/admin-session";
 
-const ADMIN_COOKIE = "basic-it-admin";
 const encoder = new TextEncoder();
 
 function constantTimeEqual(left: string, right: string) {
@@ -12,6 +16,7 @@ function constantTimeEqual(left: string, right: string) {
   return difference === 0;
 }
 
+// La signature reste ici pour garder le proxy compatible avec Web Crypto, sans importer node:crypto.
 async function sign(value: string, password: string) {
   const keyHash = await crypto.subtle.digest("SHA-256", encoder.encode(password));
   const key = await crypto.subtle.importKey(
@@ -31,13 +36,11 @@ async function verifySession(token: string | undefined) {
   const password = process.env.ADMIN_PASSWORD?.trim();
   if (!token || !password || password.length < 8) return false;
 
-  const [expiresRaw, signature] = token.split(".");
-  if (!expiresRaw || !signature) return false;
+  const session = parseAdminSession(token, Date.now());
+  if (!session) return false;
 
-  const expiresAt = Number(expiresRaw);
-  if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
-
-  const expected = await sign(`admin:${expiresAt}`, password);
+  const { expiresAt, signature } = session;
+  const expected = await sign(adminSessionMessage(expiresAt), password);
   return constantTimeEqual(signature, expected);
 }
 
