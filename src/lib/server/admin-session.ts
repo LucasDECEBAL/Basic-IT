@@ -1,9 +1,14 @@
 import "server-only";
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import {
+  ADMIN_SESSION_DURATION_MS,
+  adminSessionMessage,
+  formatAdminSession,
+  parseAdminSession,
+} from "@/lib/admin-session";
 
-export const ADMIN_COOKIE = "basic-it-admin";
-const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
+export { ADMIN_COOKIE } from "@/lib/admin-session";
 
 function adminPassword() {
   return process.env.ADMIN_PASSWORD?.trim() ?? "";
@@ -13,6 +18,7 @@ export function isAdminConfigured() {
   return adminPassword().length >= 8;
 }
 
+// La signature est centralisée ici pour que le proxy et l'authentification serveur utilisent la même implémentation.
 function sign(value: string) {
   const key = createHash("sha256").update(adminPassword()).digest();
   return createHmac("sha256", key).update(value).digest("hex");
@@ -26,22 +32,19 @@ export function checkAdminPassword(candidate: string) {
 
 export function createAdminSession() {
   if (!isAdminConfigured()) throw new Error("ADMIN_PASSWORD non configuré.");
-  const expiresAt = Date.now() + SESSION_DURATION_MS;
-  return `${expiresAt}.${sign(`admin:${expiresAt}`)}`;
+  const expiresAt = Date.now() + ADMIN_SESSION_DURATION_MS;
+  return formatAdminSession(expiresAt, sign(adminSessionMessage(expiresAt)));
 }
 
 export function verifyAdminSession(value: string | undefined) {
-  if (!isAdminConfigured() || !value) return false;
-  const match = /^(\d{13})\.([a-f0-9]{64})$/.exec(value);
-  if (!match) return false;
+  if (!isAdminConfigured()) return false;
+  const session = parseAdminSession(value, Date.now());
+  if (!session) return false;
 
-  const [, expiresRaw, signature] = match;
-  const expiresAt = Number(expiresRaw);
-  if (expiresAt <= Date.now()) return false;
-
+  const { expiresAt, signature } = session;
   return timingSafeEqual(
     Buffer.from(signature, "hex"),
-    Buffer.from(sign(`admin:${expiresAt}`), "hex"),
+    Buffer.from(sign(adminSessionMessage(expiresAt)), "hex"),
   );
 }
 
@@ -49,8 +52,10 @@ export function adminCookieOptions(request: Request) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: new URL(request.url).protocol === "https:",
+    secure:
+      process.env.NODE_ENV === "production" ||
+      new URL(request.url).protocol === "https:",
     path: "/",
-    maxAge: Math.floor(SESSION_DURATION_MS / 1000),
+    maxAge: Math.floor(ADMIN_SESSION_DURATION_MS / 1000),
   };
 }
