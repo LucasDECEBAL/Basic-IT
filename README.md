@@ -92,3 +92,15 @@ Basic-IT/
 - [ ] Parcours de réservation complet (J4 — semaine 9)
 - [ ] Site en ligne (semaine 11)
 - [ ] Livraison finale (J5 — 26 mars 2027)
+
+## Le site web
+
+L'application Next.js est à la racine du dépôt : `src/` pour le code, `public/` pour les images.
+
+| Élément | Valeur |
+|---|---|
+| Stack | Next.js 16, React 19, TypeScript, Tailwind v4, GSAP, Stripe Checkout (test) |
+| Lancer | `bun install` puis `bun run dev` |
+| Vérifier | `bun run lint` et `bunx tsc --noEmit` |
+| Document détaillé | [Documentation du site](docs/07-documentation-site.md) |
+
