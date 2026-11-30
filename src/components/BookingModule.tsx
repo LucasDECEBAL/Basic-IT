@@ -267,7 +267,7 @@ export function BookingModule() {
 
       <p className="mt-6 text-[13px] leading-relaxed text-muted">
         Paiement Stripe en mode test : aucune carte n&apos;est débitée. Un email de confirmation
-        est envoyé si le service email est configuré. Annulation gratuite jusqu&apos;à 12 h avant la séance.
+        est envoyé si le service email est configuré. Annulation gratuite jusqu&apos;à 24 h avant la séance.
       </p>
 
       {selected ? (

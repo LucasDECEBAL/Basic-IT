@@ -6,6 +6,7 @@ import {
 } from "@/lib/server/booking-store";
 import { NO_STORE_HEADERS } from "@/lib/server/http";
 import { sendBookingEmails } from "@/lib/server/mailer";
+import { toPublicBooking } from "@/lib/server/public-booking";
 import { StripeConfigError, getStripe } from "@/lib/server/stripe";
 
 function paymentIntentId(session: {
@@ -14,12 +15,6 @@ function paymentIntentId(session: {
   return typeof session.payment_intent === "string"
     ? session.payment_intent
     : (session.payment_intent?.id ?? null);
-}
-
-function maskEmail(email: string) {
-  const separator = email.lastIndexOf("@");
-  if (separator <= 0 || separator === email.length - 1) return "***";
-  return `${email.slice(0, 1)}***@${email.slice(separator + 1)}`;
 }
 
 export async function GET(
@@ -88,20 +83,7 @@ export async function GET(
     }
 
     return NextResponse.json(
-      {
-        booking: {
-          id: booking.id,
-          code: booking.code,
-          status: booking.status,
-          course: booking.course,
-          coach: booking.coach,
-          dateLong: booking.dateLong,
-          time: booking.time,
-          price: booking.price,
-          name: booking.name,
-          email: maskEmail(booking.email),
-        },
-      },
+      { booking: toPublicBooking(booking) },
       { headers: NO_STORE_HEADERS },
     );
   } catch (error) {

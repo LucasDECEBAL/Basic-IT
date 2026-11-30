@@ -9,6 +9,7 @@ export {
   checkAdminPassword,
   createAdminSession,
   isAdminConfigured,
+  verifyAdminSession,
 } from "@/lib/server/admin-session";
 
 export async function isAdminRequest() {
