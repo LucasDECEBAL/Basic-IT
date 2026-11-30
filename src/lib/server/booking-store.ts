@@ -422,30 +422,6 @@ export async function listBookings(): Promise<Booking[]> {
   return store.bookings.filter(isActiveBooking);
 }
 
-export async function createBooking(input: CreateBookingInput): Promise<Booking> {
-  const slot = resolveSlot(input.dateIso, input.time);
-  const contact = validateContact(input);
-
-  return withStoreLock(async () => {
-    const store = await readStore();
-    const now = Date.now();
-
-    if (sweep(store, now)) {
-      await writeStore(store);
-    }
-
-    if (!hasSlotCapacity(store, slot)) {
-      throw new BookingStoreError("Ce créneau est complet.", "SLOT_FULL", 409);
-    }
-
-    const booking = buildBooking(store, slot, contact, now, "confirmed", null);
-
-    store.bookings.push(booking);
-    await writeStore(store);
-    return booking;
-  });
-}
-
 export async function deleteBooking(id: string): Promise<boolean> {
   return withStoreLock(async () => {
     const store = await readStore();
