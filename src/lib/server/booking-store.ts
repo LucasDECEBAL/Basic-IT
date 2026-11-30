@@ -14,7 +14,10 @@ import {
   FORMATS,
   PRICE,
   SESSION_TEMPLATES,
+  STUDIO_TIME_ZONE,
   demoBooked,
+  isSessionScheduled,
+  studioDateTime,
   type FormatKey,
 } from "@/lib/sessions";
 
@@ -271,28 +274,25 @@ function resolveSlot(dateIso: string, time: string): SlotDefinition {
   }
 
   const [year, month, day] = dateIso.split("-").map(Number);
-  const date = new Date(year, month - 1, day, 12, 0, 0);
+  const date = new Date(`${dateIso}T12:00:00Z`);
 
   if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
   ) {
     throw invalid("La date du créneau est invalide.");
   }
 
-  const today = new Date();
-  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const startOfSlot = new Date(year, month - 1, day, 0, 0, 0);
-  const dayIndex = Math.round(
-    (startOfSlot.getTime() - startOfToday.getTime()) / (24 * 60 * 60 * 1000),
-  );
+  const now = studioDateTime();
+  const startOfToday = Date.parse(`${now.slice(0, 10)}T12:00:00Z`);
+  const dayIndex = (date.getTime() - startOfToday) / 86_400_000;
 
   if (dayIndex < 0 || dayIndex > 6) {
     throw invalid("Cette date n'est pas ouverte à la réservation.");
   }
 
-  if (date.getDay() === 0) {
+  if (date.getUTCDay() === 0) {
     throw invalid("Le studio est fermé le dimanche.");
   }
 
@@ -301,12 +301,21 @@ function resolveSlot(dateIso: string, time: string): SlotDefinition {
     throw invalid("Ce créneau n'existe pas.");
   }
 
+  if (!isSessionScheduled(dateIso, time)) {
+    throw invalid("Ce créneau est en dehors des horaires du studio.");
+  }
+
+  if (`${dateIso}T${time}` <= now) {
+    throw invalid("Ce créneau a déjà commencé. Choisissez une autre séance.");
+  }
+
   const format = SESSION_TEMPLATES[slotIndex].format;
   const definition = FORMATS[format];
   const longLabel = date.toLocaleDateString("fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",
+    timeZone: STUDIO_TIME_ZONE,
   });
 
   return {
@@ -378,18 +387,21 @@ export async function listBookings(): Promise<Booking[]> {
   return store.bookings.filter(isActiveBooking);
 }
 
-export async function createBooking(input: CreateBookingInput): Promise<Booking> {
-  const slot = resolveSlot(input.dateIso, input.time);
+async function createStoredBooking(
+  input: CreateBookingInput,
+  status: "confirmed" | "pending",
+  holdMinutes = 31,
+): Promise<Booking> {
   const contact = validateContact(input);
 
   return withStoreLock(async () => {
+    // Validate after waiting for the lock: the session may have started.
+    const slot = resolveSlot(input.dateIso, input.time);
     const store = await readStore();
     const now = Date.now();
     const nowIso = new Date(now).toISOString();
 
-    if (sweep(store, now)) {
-      await writeStore(store);
-    }
+    sweep(store, now);
 
     const activeForSlot = store.bookings.filter(
       (booking) => booking.slotId === slot.slotId && isActiveBooking(booking),
@@ -415,10 +427,12 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
       name: contact.name,
       email: contact.email,
       phone: contact.phone,
-      status: "confirmed",
+      status,
       createdAt: nowIso,
       updatedAt: nowIso,
-      expiresAt: null,
+      expiresAt: status === "pending"
+        ? new Date(now + holdMinutes * 60 * 1000).toISOString()
+        : null,
       stripeSessionId: null,
       stripePaymentIntentId: null,
     };
@@ -429,9 +443,14 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
   });
 }
 
+export async function createBooking(input: CreateBookingInput): Promise<Booking> {
+  return createStoredBooking(input, "confirmed");
+}
+
 export async function deleteBooking(id: string): Promise<boolean> {
   return withStoreLock(async () => {
     const store = await readStore();
+    sweep(store);
     const booking = store.bookings.find((item) => item.id === id);
     if (!booking) return false;
 
@@ -452,6 +471,7 @@ export async function deleteBooking(id: string): Promise<boolean> {
 export async function clearBookings(): Promise<void> {
   await withStoreLock(async () => {
     const store = await readStore();
+    sweep(store);
     if (store.bookings.some((booking) => booking.status === "pending")) {
       throw new BookingStoreError(
         "Des paiements sont en attente. Attendez leur confirmation ou leur expiration.",
@@ -484,54 +504,7 @@ export async function createPendingBooking(
   input: CreateBookingInput,
   holdMinutes = 31,
 ): Promise<Booking> {
-  const slot = resolveSlot(input.dateIso, input.time);
-  const contact = validateContact(input);
-
-  return withStoreLock(async () => {
-    const store = await readStore();
-    const now = Date.now();
-    const nowIso = new Date(now).toISOString();
-
-    if (sweep(store, now)) {
-      await writeStore(store);
-    }
-
-    const activeForSlot = store.bookings.filter(
-      (booking) => booking.slotId === slot.slotId && isActiveBooking(booking),
-    );
-    const baseline = demoBooked(slot.dateIso, slot.slotIndex);
-
-    if (baseline + activeForSlot.length >= CAPACITY) {
-      throw new BookingStoreError("Ce créneau est complet.", "SLOT_FULL", 409);
-    }
-
-    const booking: Booking = {
-      id: randomUUID(),
-      code: makeCode(new Set(store.bookings.map((item) => item.code))),
-      slotId: slot.slotId,
-      dateIso: slot.dateIso,
-      dateLong: slot.dateLong,
-      time: slot.time,
-      format: slot.format,
-      course: slot.course,
-      coach: slot.coach,
-      duration: slot.duration,
-      price: PRICE,
-      name: contact.name,
-      email: contact.email,
-      phone: contact.phone,
-      status: "pending",
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      expiresAt: new Date(now + holdMinutes * 60 * 1000).toISOString(),
-      stripeSessionId: null,
-      stripePaymentIntentId: null,
-    };
-
-    store.bookings.push(booking);
-    await writeStore(store);
-    return booking;
-  });
+  return createStoredBooking(input, "pending", holdMinutes);
 }
 
 export async function attachStripeSession(
@@ -585,8 +558,8 @@ export async function confirmBookingBySession(
 
     const booking = store.bookings.find(
       (item) =>
-        (bookingId && item.id === bookingId) ||
-        (item.stripeSessionId && item.stripeSessionId === sessionId),
+        (bookingId ? item.id === bookingId : item.stripeSessionId === sessionId) &&
+        (!item.stripeSessionId || item.stripeSessionId === sessionId),
     );
 
     if (!booking) {
@@ -627,8 +600,8 @@ export async function expireBookingBySession(
     const store = await readStore();
     const booking = store.bookings.find(
       (item) =>
-        (bookingId && item.id === bookingId) ||
-        (item.stripeSessionId && item.stripeSessionId === sessionId),
+        (bookingId ? item.id === bookingId : item.stripeSessionId === sessionId) &&
+        (!item.stripeSessionId || item.stripeSessionId === sessionId),
     );
 
     if (!booking) return null;

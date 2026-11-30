@@ -79,22 +79,41 @@ export type Day = {
   closed: boolean;
 };
 
-export function buildDays(): Day[] {
-  const today = new Date();
+export const STUDIO_TIME_ZONE = "Europe/Paris";
+const studioClock = new Intl.DateTimeFormat("en-CA", {
+  timeZone: STUDIO_TIME_ZONE,
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+/** Comparable studio date/time, independent of visitor and server timezones. */
+export function studioDateTime(now = new Date()) {
+  const parts = Object.fromEntries(
+    studioClock.formatToParts(now).map(({ type, value }) => [type, value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+/** Saturday opening hours are 08:00–14:00; the studio closes on Sunday. */
+export function isSessionScheduled(dateIso: string, time: string) {
+  const weekday = new Date(`${dateIso}T12:00:00Z`).getUTCDay();
+  return weekday !== 0 && (weekday !== 6 || (time >= "08:00" && time < "14:00"));
+}
+
+export function buildDays(now = new Date()): Day[] {
+  const today = new Date(`${studioDateTime(now).slice(0, 10)}T12:00:00Z`);
   const days: Day[] = [];
 
   for (let i = 0; i < 7; i += 1) {
-    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
-    const weekdayLong = date.toLocaleDateString("fr-FR", { weekday: "long" });
+    const date = new Date(today.getTime() + i * 86_400_000);
+    const weekdayLong = date.toLocaleDateString("fr-FR", { weekday: "long", timeZone: STUDIO_TIME_ZONE });
     days.push({
-      iso: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
-        date.getDate(),
-      ).padStart(2, "0")}`,
-      weekday: date.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", ""),
+      iso: date.toISOString().slice(0, 10),
+      weekday: date.toLocaleDateString("fr-FR", { weekday: "short", timeZone: STUDIO_TIME_ZONE }).replace(".", ""),
       weekdayLong: weekdayLong.charAt(0).toUpperCase() + weekdayLong.slice(1),
-      day: date.getDate(),
-      month: date.toLocaleDateString("fr-FR", { month: "long" }),
-      closed: date.getDay() === 0,
+      day: date.getUTCDate(),
+      month: date.toLocaleDateString("fr-FR", { month: "long", timeZone: STUDIO_TIME_ZONE }),
+      closed: date.getUTCDay() === 0,
     });
   }
 

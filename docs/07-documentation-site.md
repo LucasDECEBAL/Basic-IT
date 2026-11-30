@@ -57,7 +57,19 @@ Vérifications :
 ```bash
 bun run lint
 bunx tsc --noEmit
+bun run test
+bun run build
+bun run test:integration
 ```
+
+Les commandes fonctionnent aussi avec npm (`npm install`, `npm run dev`,
+`npm test`). Les tests utilisent le moteur Node.js 22.15 ou plus récent.
+Les tests d'intégration nécessitent un build à jour et démarrent un serveur
+sur un port libre avec un fichier temporaire de réservations. Aucun paiement
+Stripe distant ni email n'est déclenché.
+
+Le planning suit le fuseau `Europe/Paris`, même si le serveur ou le navigateur
+utilise un autre fuseau. Les séances déjà commencées ne sont plus réservables.
 
 ## Parcours de démonstration
 

@@ -14,46 +14,53 @@ import {
   SESSION_TEMPLATES,
   buildDays,
   demoBooked,
+  isSessionScheduled,
+  studioDateTime,
   type Day,
   type FormatKey,
   type Slot,
 } from "@/lib/sessions";
 
 const EMPTY_DAYS: Day[] = [];
-let cachedDays: Day[] | null = null;
 
-function getDaysSnapshot() {
-  cachedDays ??= buildDays();
-  return cachedDays;
-}
-
-function subscribeToNothing() {
-  return () => {};
+function subscribeToClock(listener: () => void) {
+  const timer = window.setInterval(listener, 15_000);
+  window.addEventListener("focus", listener);
+  return () => {
+    window.clearInterval(timer);
+    window.removeEventListener("focus", listener);
+  };
 }
 
 export function BookingModule() {
   // Dates are built on the client so a page opened days after the build still
   // shows the real next seven days. The server snapshot is empty, so the rail
   // renders a placeholder until hydration finishes.
-  const days = useSyncExternalStore(subscribeToNothing, getDaysSnapshot, () => EMPTY_DAYS);
+  const now = useSyncExternalStore(subscribeToClock, studioDateTime, () => "");
+  const today = now.slice(0, 10);
+  const days = useMemo(
+    () => today ? buildDays(new Date(`${today}T12:00:00Z`)) : EMPTY_DAYS,
+    [today],
+  );
   const [dayIndex, setDayIndex] = useState(0);
   const [filter, setFilter] = useState<"tous" | FormatKey>("tous");
   const [selected, setSelected] = useState<Slot | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const { data: availability, refresh } = useAvailability();
+  const { data: availability, status, error, refresh } = useAvailability();
 
   const day = days[dayIndex];
 
   const slots = useMemo(() => {
     if (!day || day.closed) return [];
-    return SESSION_TEMPLATES.map((session, index) => {
+    return SESSION_TEMPLATES.flatMap((session, index) => {
+      if (!isSessionScheduled(day.iso, session.time)) return [];
       const format = FORMATS[session.format];
       const key = `${day.iso}-${index}`;
       const booked = Math.min(
         CAPACITY,
         demoBooked(day.iso, index) + (availability[key] ?? 0),
       );
-      return {
+      return [{
         id: key,
         dateIso: day.iso,
         dateLong: `${day.weekdayLong} ${day.day} ${day.month}`,
@@ -63,7 +70,7 @@ export function BookingModule() {
         coach: format.coach,
         duration: format.duration,
         remaining: CAPACITY - booked,
-      } satisfies Slot;
+      } satisfies Slot];
     });
   }, [day, availability]);
 
@@ -157,6 +164,11 @@ export function BookingModule() {
       </div>
 
       <div className="mt-5">
+        {error ? (
+          <p role="alert" className="mb-4 text-sm text-[#8f3a2a]">
+            Disponibilités indisponibles. Réessayez dans un instant.
+          </p>
+        ) : null}
         <p className="sr-only" aria-live="polite">
           {visible.length} séance{visible.length > 1 ? "s" : ""} disponible
           {visible.length > 1 ? "s" : ""} pour ce filtre.
@@ -187,7 +199,9 @@ export function BookingModule() {
           <ul ref={listRef} className="space-y-2">
             {visible.map((slot) => {
               const full = slot.remaining === 0;
-              const placesLabel = full
+              const past = `${slot.dateIso}T${slot.time}` <= now;
+              const unavailable = past || full || status !== "ready" || !!error;
+              const placesLabel = past ? "Séance commencée" : full
                 ? "Complet"
                 : slot.remaining <= 2
                   ? `Plus que ${slot.remaining} place${slot.remaining > 1 ? "s" : ""}`
@@ -197,10 +211,10 @@ export function BookingModule() {
                 <li key={slot.id}>
                   <button
                     type="button"
-                    disabled={full}
+                    disabled={unavailable}
                     onClick={() => setSelected(slot)}
                     className={`group grid w-full grid-cols-[3.6rem_1fr] items-center gap-x-4 gap-y-3 rounded-xl px-4 py-4 text-left transition-colors sm:grid-cols-[4rem_1fr_auto] sm:px-5 ${
-                      full
+                      unavailable
                         ? "cursor-not-allowed bg-bone/40 opacity-60"
                         : "bg-bone/60 hover:bg-bone"
                     }`}
@@ -234,13 +248,13 @@ export function BookingModule() {
                       </span>
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ${
-                          full
+                          unavailable
                             ? "bg-bone-deep text-muted"
                             : "bg-forest text-ecru transition-colors group-hover:bg-forest-soft"
                         }`}
                       >
-                        {full ? "Complet" : "Réserver"}
-                        {full ? null : <ArrowRight size={14} aria-hidden="true" />}
+                        {past ? "Terminé" : full ? "Complet" : "Réserver"}
+                        {unavailable ? null : <ArrowRight size={14} aria-hidden="true" />}
                       </span>
                     </span>
                   </button>
@@ -252,8 +266,8 @@ export function BookingModule() {
       </div>
 
       <p className="mt-6 text-[13px] leading-relaxed text-muted">
-        Paiement simulé pour cette démonstration : aucune carte n&apos;est débitée, aucun email
-        n&apos;est envoyé. Annulation gratuite jusqu&apos;à 12 h avant la séance.
+        Paiement Stripe en mode test : aucune carte n&apos;est débitée. Un email de confirmation
+        est envoyé si le service email est configuré. Annulation gratuite jusqu&apos;à 12 h avant la séance.
       </p>
 
       {selected ? (

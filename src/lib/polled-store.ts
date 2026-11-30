@@ -26,12 +26,23 @@ export function createPolledStore<T>(
   let started = false;
   let interval: number | null = null;
   let inFlight: Promise<void> | null = null;
+  let serializedData: string | undefined;
+  let generation = 0;
+  let controller: AbortController | null = null;
 
   function emit() {
     listeners.forEach((listener) => listener());
   }
 
   function setSnapshot(next: StoreSnapshot<T>) {
+    const serialized = JSON.stringify(next.data);
+    if (serialized === serializedData) next = { ...next, data: snapshot.data };
+    if (
+      next.data === snapshot.data &&
+      next.status === snapshot.status &&
+      next.error === snapshot.error
+    ) return;
+    serializedData = serialized;
     snapshot = next;
     emit();
   }
@@ -39,26 +50,37 @@ export function createPolledStore<T>(
   async function fetchData() {
     if (inFlight) return inFlight;
 
+    const currentGeneration = generation;
+    const currentController = new AbortController();
+    controller = currentController;
     inFlight = (async () => {
       try {
-        const response = await fetch(url, { cache: "no-store" });
+        const response = await fetch(url, {
+          cache: "no-store",
+          signal: AbortSignal.any([currentController.signal, AbortSignal.timeout(10_000)]),
+        });
         if (response.status === 401) throw new Error("UNAUTHORIZED");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const value: unknown = await response.json();
+        if (generation !== currentGeneration) return;
         setSnapshot({ data: parse(value), status: "ready", error: null });
       } catch (error) {
+        if (generation !== currentGeneration) return;
         const unauthorized =
           error instanceof Error && error.message === "UNAUTHORIZED";
         setSnapshot({
-          ...snapshot,
-          status: snapshot.status === "ready" ? "ready" : "error",
+          data: unauthorized ? initial : snapshot.data,
+          status: unauthorized || snapshot.status !== "ready" ? "error" : "ready",
           error: unauthorized
             ? "Session expirée. Reconnectez-vous."
             : "Impossible de joindre le serveur.",
         });
       } finally {
-        inFlight = null;
+        if (generation === currentGeneration) {
+          inFlight = null;
+          controller = null;
+        }
       }
     })();
 
@@ -87,6 +109,12 @@ export function createPolledStore<T>(
     }
     window.removeEventListener("focus", refreshWhenVisible);
     document.removeEventListener("visibilitychange", refreshWhenVisible);
+    generation += 1;
+    controller?.abort();
+    controller = null;
+    inFlight = null;
+    snapshot = INITIAL;
+    serializedData = undefined;
   }
 
   function subscribe(listener: () => void) {
@@ -106,14 +134,20 @@ export function createPolledStore<T>(
     return INITIAL;
   }
 
+  // A mutation must not reuse a poll started before it changed the data.
+  async function refresh() {
+    if (inFlight) await inFlight;
+    return fetchData();
+  }
+
   function useStore() {
     const current = useSyncExternalStore(
       subscribe,
       getSnapshot,
       getServerSnapshot,
     );
-    return { ...current, refresh: fetchData };
+    return { ...current, refresh };
   }
 
-  return { useStore, refresh: fetchData };
+  return { useStore, refresh, subscribe, getSnapshot };
 }

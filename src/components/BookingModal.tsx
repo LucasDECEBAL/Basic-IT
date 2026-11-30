@@ -94,6 +94,8 @@ export function BookingModal({ slot, onClose, onBooked }: BookingModalProps) {
     }
 
     setErrors(next);
+    const firstInvalid = Object.keys(next)[0];
+    if (firstInvalid) panelRef.current?.querySelector<HTMLElement>(`#booking-${firstInvalid}`)?.focus();
     return Object.keys(next).length === 0;
   };
 
@@ -101,9 +103,6 @@ export function BookingModal({ slot, onClose, onBooked }: BookingModalProps) {
     event.preventDefault();
 
     if (!validate()) {
-      const firstError =
-        panelRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
-      firstError?.focus();
       return;
     }
 
@@ -138,7 +137,7 @@ export function BookingModal({ slot, onClose, onBooked }: BookingModalProps) {
         return;
       }
 
-      await onBooked();
+      void onBooked();
       window.location.assign(data.url);
     } catch {
       setApiError(

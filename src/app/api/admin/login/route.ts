@@ -29,6 +29,6 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(ADMIN_COOKIE, createAdminSession(), adminCookieOptions());
+  response.cookies.set(ADMIN_COOKIE, createAdminSession(), adminCookieOptions(request));
   return response;
 }
