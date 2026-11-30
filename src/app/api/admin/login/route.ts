@@ -8,41 +8,59 @@ import {
 } from "@/lib/server/admin-auth";
 
 const MAX_LOGIN_FAILURES = 5;
+const MAX_TRACKED_IPS = 10_000;
 const LOGIN_FAILURE_WINDOW_MS = 5 * 60 * 1000;
 const FAILURE_DELAY_MS = 400;
 
-type LoginFailures = {
-  count: number;
-  resetAt: number;
-};
-
-const loginFailures = new Map<string, LoginFailures>();
+const loginFailures = new Map<string, number[]>();
 
 function clientIp(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for");
   return forwardedFor?.split(",")[0]?.trim() || "unknown";
 }
 
-function currentFailures(ip: string, now: number) {
-  const current = loginFailures.get(ip);
-  if (!current || current.resetAt <= now) {
-    loginFailures.delete(ip);
-    return { count: 0, resetAt: now + LOGIN_FAILURE_WINDOW_MS };
+function pruneExpiredFailures(now: number) {
+  const cutoff = now - LOGIN_FAILURE_WINDOW_MS;
+  for (const [ip, failures] of loginFailures) {
+    const latest = failures[failures.length - 1];
+    if (latest === undefined || latest <= cutoff) {
+      loginFailures.delete(ip);
+    }
   }
-  return current;
+}
+
+function currentFailures(ip: string, now: number) {
+  const cutoff = now - LOGIN_FAILURE_WINDOW_MS;
+  const recent = (loginFailures.get(ip) ?? []).filter((at) => at > cutoff);
+  if (recent.length === 0) {
+    loginFailures.delete(ip);
+  } else {
+    loginFailures.set(ip, recent);
+  }
+  return recent;
 }
 
 function retryAfter(ip: string, now: number) {
   const failures = currentFailures(ip, now);
-  if (failures.count < MAX_LOGIN_FAILURES) return 0;
-  return Math.max(1, Math.ceil((failures.resetAt - now) / 1000));
+  if (failures.length < MAX_LOGIN_FAILURES) return 0;
+  return Math.max(
+    1,
+    Math.ceil((failures[0] + LOGIN_FAILURE_WINDOW_MS - now) / 1000),
+  );
 }
 
 function recordFailure(ip: string, now: number) {
   const failures = currentFailures(ip, now);
-  failures.count += 1;
+  if (failures.length >= MAX_LOGIN_FAILURES) return true;
+
+  if (!loginFailures.has(ip) && loginFailures.size >= MAX_TRACKED_IPS) {
+    const oldestIp = loginFailures.keys().next().value;
+    if (oldestIp !== undefined) loginFailures.delete(oldestIp);
+  }
+
+  failures.push(now);
   loginFailures.set(ip, failures);
-  return failures.count > MAX_LOGIN_FAILURES;
+  return false;
 }
 
 function rateLimitResponse(seconds: number) {
@@ -60,8 +78,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const ip = clientIp(request);
   const now = Date.now();
+  pruneExpiredFailures(now);
+  const ip = clientIp(request);
   const wait = retryAfter(ip, now);
   if (wait > 0) {
     return rateLimitResponse(wait);
@@ -76,7 +95,8 @@ export async function POST(request: Request) {
     const blocked = recordFailure(ip, Date.now());
     await new Promise((resolve) => setTimeout(resolve, FAILURE_DELAY_MS));
     if (blocked) {
-      return rateLimitResponse(retryAfter(ip, Date.now()));
+      const retry = retryAfter(ip, Date.now());
+      if (retry > 0) return rateLimitResponse(retry);
     }
     return NextResponse.json(
       { error: "Mot de passe incorrect." },
