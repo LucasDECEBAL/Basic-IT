@@ -48,9 +48,10 @@ let transporter: Transporter | null = null;
 let transporterKey = "";
 
 function getTransporter(config: MailConfig) {
-  const key = `${config.host}:${config.port}:${config.user ?? ""}:${config.pass ?? ""}`;
+  const key = JSON.stringify([config.host, config.port, config.secure, config.user, config.pass]);
   if (transporter && transporterKey === key) return transporter;
 
+  transporter?.close();
   transporter = nodemailer.createTransport({
     host: config.host,
     port: config.port,

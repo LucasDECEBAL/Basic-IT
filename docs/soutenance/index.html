@@ -34,12 +34,12 @@
       <p class="eyebrow">Le projet en une phrase</p>
       <blockquote class="pitch">
         « Pour les sportifs qui ne pouvaient réserver qu'au téléphone,
-        Basic IT est le site de réservation en ligne qui capte
-        <b>50 clients par semaine</b>, contrairement au standard saturé. »
+        Basic IT est le site de réservation en ligne qui évite
+        de passer par un accueil saturé. »
       </blockquote>
       <aside class="notes">
         C'est la phrase à faire valider par la direction. La dire lentement, marquer une pause après
-        « 50 clients par semaine ». Elle contient : la cible, le problème, la solution, le bénéfice chiffré.
+        « site de réservation en ligne ». Elle contient : la cible, le problème, la solution et le bénéfice attendu.
       </aside>
     </section>
 
@@ -121,15 +121,15 @@
         <div>
           <ul class="tight">
             <li><strong>50 clients</strong> × 20 € de panier moyen = 1 000 € par semaine</li>
-            <li>Soit l'équivalent du budget du projet <strong>tous les 5 mois</strong></li>
-            <li>Budget du site : <strong>20 000 €</strong> — amorti en moins de 5 mois</li>
+            <li>Objectif de récupération : <strong>4 000 € par mois</strong></li>
+            <li>Budget du site : <strong>20 000 €</strong>, amorti en environ 5 mois</li>
           </ul>
         </div>
       </div>
       <aside class="notes">
         Chiffre à défendre : c'est une estimation issue du relevé de l'accueil, à confirmer en semaine 1
         par les entretiens clients. L'idée à faire passer : 20 000 €, ce n'est pas une dépense,
-        c'est moins de 5 mois de pertes.
+        c'est environ 5 mois de chiffre d'affaires récupéré.
       </aside>
     </section>
 
@@ -240,30 +240,72 @@
 
     <!-- 10 -->
     <section>
-      <p class="eyebrow">Budget</p>
-      <h2>20 000 €, marge incluse.</h2>
-      <table>
-        <thead>
-          <tr><th>Poste</th><th class="num">Montant</th><th class="num">%</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Développement interne — 30 jours-homme</td><td class="num">9 000 €</td><td class="num">45 %</td></tr>
-          <tr><td>Design UX/UI <em>(prestataire)</em></td><td class="num">2 500 €</td><td class="num">12,5 %</td></tr>
-          <tr><td>Communication et lancement</td><td class="num">2 500 €</td><td class="num">12,5 %</td></tr>
-          <tr><td>Licence CMS et module de réservation</td><td class="num">1 200 €</td><td class="num">6 %</td></tr>
-          <tr><td>Maintenance, Stripe, formation, hébergement</td><td class="num">2 800 €</td><td class="num">14 %</td></tr>
-          <tr><td>Imprévus</td><td class="num">2 000 €</td><td class="num">10 %</td></tr>
-          <tr class="total"><td>Total</td><td class="num">20 000 €</td><td class="num">100 %</td></tr>
-        </tbody>
-      </table>
+      <p class="eyebrow">Découpage du projet</p>
+      <h2>WBS : le site découpé en 6 lots.</h2>
+      <p class="wbs-root">Site Basic IT</p>
+      <div class="wbs-grid">
+        <div class="card">
+          <h3>1. Pilotage</h3>
+          <p>Note de cadrage<br>Planning 12 semaines<br>Budget 20 000 €<br>Revues de jalon</p>
+        </div>
+        <div class="card">
+          <h3>2. Conception</h3>
+          <p>Arborescence<br>Maquettes des 8 écrans<br>Charte graphique</p>
+        </div>
+        <div class="card">
+          <h3>3. Vitrine</h3>
+          <p>Accueil et offres<br>Planning des cours<br>Fiches coachs</p>
+        </div>
+        <div class="card">
+          <h3>4. Réservation</h3>
+          <p>Choix du créneau<br>Formulaire client<br>Email de confirmation</p>
+        </div>
+        <div class="card">
+          <h3>5. Paiement</h3>
+          <p>Stripe en mode test<br>Emails automatiques<br>Annulation jusqu'à 24 h avant</p>
+        </div>
+        <div class="card">
+          <h3>6. Back-office</h3>
+          <p>Gestion des créneaux<br>Liste des réservations<br>Export CSV</p>
+        </div>
+      </div>
+      <p class="meta">WBS : découpage hiérarchique du travail en livrables et lots.</p>
       <aside class="notes">
-        Question probable : « 20 000 € pour un site avec paiement, c'est réaliste ? »
-        Réponse : l'équipe est interne, seuls 9 000 € sont du temps valorisé. Le reste est du
-        prestataire, de la licence et 10 % de marge.
+        La WBS couvre tout le périmètre, y compris le pilotage, la formation et la livraison.
+        Chaque lot a un responsable, un livrable et un critère d'acceptation.
       </aside>
     </section>
 
     <!-- 11 -->
+    <section>
+      <p class="eyebrow">Budget</p>
+      <h2>20 000 €, en trois blocs.</h2>
+      <div class="grid-3 budget-blocks">
+        <div class="card">
+          <h3>Main-d'œuvre interne</h3>
+          <p class="amount">9 000 €</p>
+          <p>Chef de projet : 8 j, 2 400 €<br>Designer : 6 j, 1 800 €<br>Dev front : 8 j, 2 400 €<br>Dev back : 8 j, 2 400 €<br><strong>Total : 30 jours-homme</strong></p>
+        </div>
+        <div class="card">
+          <h3>Coûts externes</h3>
+          <p class="amount">9 000 €</p>
+          <p>Design : 2 500 €<br>Communication : 2 500 €<br>Outillage et hébergement : 1 500 €<br>Maintenance : 1 000 €<br>Stripe : 800 €<br>Formation : 700 €</p>
+        </div>
+        <div class="card">
+          <h3>Réserve</h3>
+          <p class="amount">2 000 €</p>
+          <p>Aléa technique : 1 000 €<br>Aléa planning : 500 €<br>Aléa prestataire : 500 €<br><strong>Total : 10 % du budget</strong></p>
+        </div>
+      </div>
+      <p class="meta">Total : 20 000 € · 1 667 € par semaine · 5 000 € par personne</p>
+      <aside class="notes">
+        Question probable : « 20 000 € pour un site avec paiement, c'est réaliste ? »
+        Réponse : 9 000 € de main-d'œuvre interne, 9 000 € de coûts externes et 2 000 € de réserve.
+        La réserve de 10 % n'est consommée qu'avec l'accord du chef de projet et de la direction.
+      </aside>
+    </section>
+
+    <!-- 12 -->
     <section>
       <p class="eyebrow">Planning</p>
       <h2>12 semaines, 5 jalons.</h2>
@@ -286,7 +328,7 @@
       </aside>
     </section>
 
-    <!-- 12 -->
+    <!-- 13 -->
     <section>
       <p class="eyebrow">Méthode</p>
       <h2>Agile, en 3 lots de 4 semaines.</h2>
@@ -312,7 +354,7 @@
       </aside>
     </section>
 
-    <!-- 13 -->
+    <!-- 14 -->
     <section>
       <p class="eyebrow">Risques</p>
       <h2>Ce qui peut nous faire échouer.</h2>
@@ -340,7 +382,7 @@
       </aside>
     </section>
 
-    <!-- 14 -->
+    <!-- 15 -->
     <section>
       <p class="eyebrow">Résultats attendus — 3 mois après la mise en ligne</p>
       <div class="grid-3" style="margin-top:.5em">
@@ -364,7 +406,7 @@
       </aside>
     </section>
 
-    <!-- 15 -->
+    <!-- 16 -->
     <section class="fiche-slide">
       <p class="eyebrow">Fiche projet</p>
       <h2>Tout le projet, en une page.</h2>
@@ -435,7 +477,7 @@
       </aside>
     </section>
 
-    <!-- 16 -->
+    <!-- 17 -->
     <section class="fin dark" data-state="dark" data-background-color="#0b2b20">
       <p class="eyebrow">Conclusion</p>
       <h2>Ce site n'est pas une dépense :<br>c'est <span style="color:var(--sage-soft)">30 clients par semaine</span>.</h2>

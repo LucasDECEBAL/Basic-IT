@@ -28,17 +28,17 @@ Le chronomètre en bas à droite passe au rouge au-delà de **15 minutes** : c'e
 
 ## Version PowerPoint
 
-`Basic-IT ( Julien Fretille, Antoine Boullanger, Mattia, Lucas Décébal-Danger ).pptx` est la même présentation au format natif PowerPoint (16:9, environ 600 Ko), pour les cas où seule une salle avec PowerPoint est disponible.
+`Basic-IT ( Julien Fretille, Antoine Boullanger, Mattia, Lucas Décébal-Danger ).pptx` est la même présentation au format natif PowerPoint (16:9, environ 620 Ko), pour les cas où seule une salle avec PowerPoint est disponible.
 
 | Point | Détail |
 |---|---|
 | Format | `.pptx` 13,333 × 7,5 in (16:9) |
-| Slides | 16, contenu et chiffres alignés sur la version reveal.js |
+| Slides | 17, contenu et chiffres alignés sur la version reveal.js |
 | Notes | Les notes de présentateur sont dans la zone « Commentaires » de chaque slide |
 | Police | Segoe UI (installée par défaut sur Windows) |
 | Thème | Palette du site : fond écrue `#F7F8F5`, vert forêt `#0B2B20`, sauge `#8EA89D` |
 
-La diapositive WBS, absente du script et du deck reveal.js, a été retirée du `.pptx` pour conserver un récit unique de 16 slides.
+La diapositive WBS est intégrée au même récit de 17 slides dans le deck reveal.js et le `.pptx`.
 
 À privilégier : la version reveal.js pour la projection, le `.pptx` si l'établissement impose PowerPoint. Les deux se mettent à jour séparément : toute modification de contenu doit être reportée dans les deux.
 
@@ -66,12 +66,12 @@ Le script nécessite PowerPoint installé. Il supprime les animations existantes
 
 ## Contenu
 
-16 slides, alignées sur `docs/05-soutenance.md` :
+17 slides, alignées sur `docs/05-soutenance.md` :
 
 | Slide | Sujet | Temps |
 |---|---|---|
 | 1 | Couverture | 1 min |
-| 2 | Le pitch en une phrase | — |
+| 2 | Le pitch en une phrase | 30 s |
 | 3 | QQQQCP | 45 s |
 | 4 | Le problème chiffré | 2 min 15 |
 | 5 | Le coût du problème | — |
@@ -79,13 +79,14 @@ Le script nécessite PowerPoint installé. Il supprime les animations existantes
 | 7 | Parcours client | — |
 | 8 | Démonstration | 2 min 30 |
 | 9 | Back-office | — |
-| 10 | Budget | 1 min 30 |
-| 11 | Planning | — |
-| 12 | Méthode agile et suivi Trello | 1 min |
-| 13 | Risques | 1 min 15 |
-| 14 | KPI | 1 min 15 |
-| 15 | Fiche projet (à laisser affichée) | 30 s |
-| 16 | Conclusion | 1 min 30 |
+| 10 | WBS : le site découpé en 6 lots | 30 s |
+| 11 | Budget en trois blocs | 1 min |
+| 12 | Planning | 1 min 30 |
+| 13 | Méthode agile et suivi Trello | 1 min |
+| 14 | Risques | 1 min 15 |
+| 15 | KPI | 1 min 15 |
+| 16 | Fiche projet (à laisser affichée) | 30 s |
+| 17 | Conclusion | 1 min 30 |
 
 Chaque slide contient des **notes de présentateur** (touche `S`) avec le script et les réponses aux questions probables.
 
@@ -103,32 +104,13 @@ Trois captures réelles, prises sur le site en local (`bun dev`, Chrome headless
 
 ## Aperçus
 
-Captures des 16 slides, générées en 1280×720 dans `apercus/`. Les 16 fichiers `slide-01.png` à `slide-16.png` sont présents et correspondent à l'ordre du deck.
-
-| # | Sujet | Fichier |
-|---|---|---|
-| 1 | Couverture | [`slide-01.png`](apercus/slide-01.png) |
-| 2 | Pitch en une phrase | [`slide-02.png`](apercus/slide-02.png) |
-| 3 | QQQQCP | [`slide-03.png`](apercus/slide-03.png) |
-| 4 | Problème chiffré | [`slide-04.png`](apercus/slide-04.png) |
-| 5 | Coût du problème | [`slide-05.png`](apercus/slide-05.png) |
-| 6 | Solution | [`slide-06.png`](apercus/slide-06.png) |
-| 7 | Parcours client | [`slide-07.png`](apercus/slide-07.png) |
-| 8 | Démonstration | [`slide-08.png`](apercus/slide-08.png) |
-| 9 | Back-office | [`slide-09.png`](apercus/slide-09.png) |
-| 10 | Budget | [`slide-10.png`](apercus/slide-10.png) |
-| 11 | Planning | [`slide-11.png`](apercus/slide-11.png) |
-| 12 | Méthode agile | [`slide-12.png`](apercus/slide-12.png) |
-| 13 | Risques | [`slide-13.png`](apercus/slide-13.png) |
-| 14 | KPI | [`slide-14.png`](apercus/slide-14.png) |
-| 15 | Fiche projet | [`slide-15.png`](apercus/slide-15.png) |
-| 16 | Conclusion | [`slide-16.png`](apercus/slide-16.png) |
+Les 16 fichiers `slide-01.png` à `slide-16.png` sont présents en 1280×720 dans `apercus/`. Ils correspondent à l'ancienne version du deck. L'ajout de la WBS en slide 10 impose de régénérer les 17 aperçus avant diffusion. Cette régénération n'a pas été effectuée dans ce changement.
 
 Régénération (Chrome installé) :
 
 ```powershell
 $base = "file:///C:/Users/lucas/Desktop/Basic%20IT/Basic-IT/docs/soutenance/index.html"
-0..15 | ForEach-Object {
+0..16 | ForEach-Object {
   $n = "{0:D2}" -f ($_ + 1)
   & "C:\Program Files\Google\Chrome\Application\chrome.exe" `
     --headless=new --disable-gpu --hide-scrollbars --window-size=1280,720 `
@@ -142,7 +124,7 @@ $base = "file:///C:/Users/lucas/Desktop/Basic%20IT/Basic-IT/docs/soutenance/inde
 soutenance/
 ├── index.html          # la présentation
 ├── deck.css            # thème Basic IT (écru, forêt, sauge)
-├── apercus/            # captures PNG des 16 slides (1280×720)
+├── apercus/            # captures PNG existantes, version 16 slides (1280×720)
 ├── captures-site/      # captures du site réel (accueil, réservation, Stripe)
 ├── tools/              # script d'animations PowerPoint
 └── reveal/             # reveal.js 5.2.1, copie locale (MIT)

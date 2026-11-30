@@ -385,7 +385,8 @@ export function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => void handleDelete(booking.id)}
-                        disabled={deletingId === booking.id}
+                        disabled={deletingId === booking.id || booking.status === "pending"}
+                        title={booking.status === "pending" ? "Cette réservation attend un paiement." : undefined}
                         aria-label={`Supprimer la réservation ${booking.code}`}
                         className="inline-flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-bone hover:text-[#a4442f] disabled:cursor-not-allowed disabled:opacity-50"
                       >
