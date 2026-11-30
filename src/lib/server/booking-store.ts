@@ -68,6 +68,15 @@ function text(value: unknown) {
   return typeof value === "string" ? value : "";
 }
 
+function isSlotIndex(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value < SESSION_TEMPLATES.length
+  );
+}
+
 function normalizeBooking(value: unknown): Booking | null {
   if (!isRecord(value)) return null;
   if (!isBookingFormat(value.format)) return null;
@@ -81,8 +90,25 @@ function normalizeBooking(value: unknown): Booking | null {
   const name = text(value.name);
   const email = text(value.email);
   const phone = text(value.phone);
+  // Les anciennes réservations n'ont pas ce champ: l'heure persistée sert de repli.
+  const slotIndex =
+    value.slotIndex === undefined
+      ? SESSION_TEMPLATES.findIndex((session) => session.time === time)
+      : isSlotIndex(value.slotIndex)
+        ? value.slotIndex
+        : -1;
 
-  if (!id || !code || !slotId || !dateIso || !time || !name || !email || !phone) {
+  if (
+    !id ||
+    !code ||
+    !slotId ||
+    slotIndex === -1 ||
+    !dateIso ||
+    !time ||
+    !name ||
+    !email ||
+    !phone
+  ) {
     return null;
   }
 
@@ -90,6 +116,7 @@ function normalizeBooking(value: unknown): Booking | null {
     id,
     code,
     slotId,
+    slotIndex,
     dateIso,
     dateLong: text(value.dateLong),
     time,
@@ -379,6 +406,7 @@ function buildBooking(
     id: randomUUID(),
     code: makeCode(new Set(store.bookings.map((item) => item.code))),
     slotId: slot.slotId,
+    slotIndex: slot.slotIndex,
     dateIso: slot.dateIso,
     dateLong: slot.dateLong,
     time: slot.time,
@@ -570,16 +598,8 @@ export async function confirmBookingBySession(
       return { booking, newlyConfirmed: false };
     }
 
-    if (booking.status !== "pending") {
-      const slotIndex = Number(booking.slotId.split("-").pop() ?? "0");
-      const hasCapacity = hasSlotCapacity(store, {
-        slotId: booking.slotId,
-        dateIso: booking.dateIso,
-        slotIndex,
-      });
-      if (!hasCapacity) {
-        return { booking, newlyConfirmed: false };
-      }
+    if (booking.status !== "pending" && !hasSlotCapacity(store, booking)) {
+      return { booking, newlyConfirmed: false };
     }
 
     booking.status = "confirmed";
