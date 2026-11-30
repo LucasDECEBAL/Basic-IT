@@ -78,9 +78,14 @@ Suivi des tâches : [trello.com/b/Msx4peLi/basic-it](https://trello.com/b/Msx4pe
 
 ```
 Basic-IT/
-├── README.md
-├── docs/     # pilotage de projet et documentation
-└── site/     # site web (géré par l'équipe web, branche site-web)
+├── src/          # application Next.js : routes, composants et logique serveur
+├── public/       # images et fichiers statiques
+├── scripts/      # scripts de développement et de maintenance
+├── data/         # données JSON locales, dont les réservations
+├── docs/         # documentation de pilotage et présentation de soutenance
+├── package.json
+├── bun.lock
+└── README.md
 ```
 
 ## Statut
