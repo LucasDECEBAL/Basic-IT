@@ -20,6 +20,7 @@ next-env.d.ts
 
 # Variables d'environnement
 .env*
+env.txt
 !.env.example
 
 # Logs
