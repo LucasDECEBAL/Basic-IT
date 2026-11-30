@@ -126,3 +126,23 @@ test("une réservation pending expirée n'est plus comptée dans les disponibili
   expect(await store.listBookings()).toHaveLength(0);
   expect((await store.getBookingById(booking.id))?.status).toBe("expired");
 });
+
+test("confirmBookingBySession confirme une réservation puis reste idempotent", async () => {
+  const booking = await store.createPendingBooking(bookingInput());
+  const sessionId = "cs_test_confirmation";
+  const paymentIntentId = "pi_test_confirmation";
+  await store.attachStripeSession(booking.id, sessionId);
+
+  const first = await store.confirmBookingBySession(sessionId, paymentIntentId, booking.id);
+
+  expect(first.newlyConfirmed).toBe(true);
+  expect(first.booking?.status).toBe("confirmed");
+  expect(first.booking?.expiresAt).toBe(null);
+  expect(first.booking?.stripeSessionId).toBe(sessionId);
+  expect(first.booking?.stripePaymentIntentId).toBe(paymentIntentId);
+
+  const second = await store.confirmBookingBySession(sessionId, paymentIntentId, booking.id);
+
+  expect(second.newlyConfirmed).toBe(false);
+  expect(second.booking).toEqual(first.booking);
+});
