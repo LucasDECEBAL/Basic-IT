@@ -205,7 +205,7 @@ async function runExclusive<T>(task: () => Promise<T>) {
  * Serialises mutations in this process, then takes an OS lock file so two
  * processes (dev and prod servers, for example) cannot write at the same time.
  */
-export function withStoreLock<T>(task: () => Promise<T>): Promise<T> {
+function withStoreLock<T>(task: () => Promise<T>): Promise<T> {
   const run = queue.then(
     () => runExclusive(task),
     () => runExclusive(task),
