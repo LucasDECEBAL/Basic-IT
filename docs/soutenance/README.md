@@ -28,17 +28,19 @@ Le chronomètre en bas à droite passe au rouge au-delà de **15 minutes** : c'e
 
 ## Version PowerPoint
 
-`Basic-IT-soutenance.pptx` est la même présentation au format natif PowerPoint (16:9, 292 Ko), pour les cas où seule une salle avec PowerPoint est disponible.
+`Basic-IT ( Julien Fretille, Antoine Boullanger, Mattia, Lucas Décébal-Danger ).pptx` est la même présentation au format natif PowerPoint (16:9, environ 600 Ko), pour les cas où seule une salle avec PowerPoint est disponible.
 
 | Point | Détail |
 |---|---|
 | Format | `.pptx` 13,333 × 7,5 in (16:9) |
-| Slides | 13, contenu et chiffres identiques à la version reveal.js |
+| Slides | 16, contenu et chiffres alignés sur la version reveal.js |
 | Notes | Les notes de présentateur sont dans la zone « Commentaires » de chaque slide |
 | Police | Segoe UI (installée par défaut sur Windows) |
 | Thème | Palette du site : fond écrue `#F7F8F5`, vert forêt `#0B2B20`, sauge `#8EA89D` |
 
-À privilégier : la version reveal.js pour la projection, le `.pptx` si l'établissement impose PowerPoint. Les deux se mettent à jour séparément — toute modification de contenu doit être reportée dans les deux.
+La diapositive WBS, absente du script et du deck reveal.js, a été retirée du `.pptx` pour conserver un récit unique de 16 slides.
+
+À privilégier : la version reveal.js pour la projection, le `.pptx` si l'établissement impose PowerPoint. Les deux se mettent à jour séparément : toute modification de contenu doit être reportée dans les deux.
 
 ## Animations
 
@@ -56,7 +58,8 @@ Les animations se rejouent à chaque retour sur une slide et se désactivent aut
 **Version PowerPoint** — animations natives (fondu, 0,45 s, déclenchement « avec la précédente », décalage de 80 ms). Elles sont appliquées par script après génération :
 
 ```powershell
-powershell -File docs/soutenance/tools/ajouter-animations.ps1 -Path docs/soutenance/Basic-IT-soutenance.pptx
+$deck = "docs/soutenance/Basic-IT ( Julien Fretille, Antoine Boullanger, Mattia, Lucas Décébal-Danger ).pptx"
+powershell -File docs/soutenance/tools/ajouter-animations.ps1 -Path $deck
 ```
 
 Le script nécessite PowerPoint installé. Il supprime les animations existantes avant de les recréer, donc il est réexécutable sans risque. **Attention** : régénérer le `.pptx` depuis le générateur efface les animations, il faut relancer le script.
@@ -88,7 +91,7 @@ Chaque slide contient des **notes de présentateur** (touche `S`) avec le script
 
 ## Captures du site
 
-Trois captures réelles, prises sur le site en local (`bun dev`, Chrome headless), servent la slide 7 et la slide de démonstration :
+Trois captures réelles, prises sur le site en local (`bun dev`, Chrome headless), sont disponibles. Deux servent la slide de démonstration :
 
 | Fichier | Contenu |
 |---|---|
@@ -100,7 +103,7 @@ Trois captures réelles, prises sur le site en local (`bun dev`, Chrome headless
 
 ## Aperçus
 
-Captures des 16 slides, générées en 1280×720 dans `apercus/`.
+Captures des 16 slides, générées en 1280×720 dans `apercus/`. Les 16 fichiers `slide-01.png` à `slide-16.png` sont présents et correspondent à l'ordre du deck.
 
 | # | Sujet | Fichier |
 |---|---|---|
@@ -139,7 +142,7 @@ $base = "file:///C:/Users/lucas/Desktop/Basic%20IT/Basic-IT/docs/soutenance/inde
 soutenance/
 ├── index.html          # la présentation
 ├── deck.css            # thème Basic IT (écru, forêt, sauge)
-├── apercus/            # captures PNG des 14 slides (1280×720)
+├── apercus/            # captures PNG des 16 slides (1280×720)
 ├── captures-site/      # captures du site réel (accueil, réservation, Stripe)
 ├── tools/              # script d'animations PowerPoint
 └── reveal/             # reveal.js 5.2.1, copie locale (MIT)
