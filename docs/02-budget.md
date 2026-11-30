@@ -6,7 +6,7 @@ Enveloppe maximale : **20 000 €**. Le total ci-dessous fait exactement 20 000 
 
 | Poste | Montant | % | Détail |
 |---|---:|---:|---|
-| Développement interne | 9 000 € | 45 % | 30 jours-homme × 300 €/j |
+| Main-d'œuvre interne | 9 000 € | 45 % | 30 jours-homme × 300 €/j |
 | Design UX/UI | 2 500 € | 12,5 % | Prestataire freelance, 8 écrans + charte |
 | Communication / lancement | 2 500 € | 12,5 % | Photos, réseaux sociaux, flyers, Google Business |
 | Outillage et services techniques | 1 200 € | 6 % | Outils de développement, tests et services de démonstration, 12 mois |
@@ -17,7 +17,7 @@ Enveloppe maximale : **20 000 €**. Le total ci-dessous fait exactement 20 000 
 | **Imprévus** | **2 000 €** | **10 %** | Marge projet, non consommée par défaut |
 | **TOTAL** | **20 000 €** | **100 %** | |
 
-## Détail du poste développement (9 000 €)
+## Détail de la main-d'œuvre interne (9 000 €)
 
 | Rôle | Jours | Coût |
 |---|---:|---:|
