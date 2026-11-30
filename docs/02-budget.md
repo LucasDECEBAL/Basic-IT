@@ -9,7 +9,7 @@ Enveloppe maximale : **20 000 €**. Le total ci-dessous fait exactement 20 000 
 | Développement interne | 9 000 € | 45 % | 30 jours-homme × 300 €/j |
 | Design UX/UI | 2 500 € | 12,5 % | Prestataire freelance, 8 écrans + charte |
 | Communication / lancement | 2 500 € | 12,5 % | Photos, réseaux sociaux, flyers, Google Business |
-| Licence CMS + module de réservation | 1 200 € | 6 % | Thème + extension planning, 12 mois |
+| Outillage et services techniques | 1 200 € | 6 % | Outils de développement, tests et services de démonstration, 12 mois |
 | Maintenance année 1 | 1 000 € | 5 % | Mises à jour, sauvegardes, support |
 | Frais de paiement Stripe | 800 € | 4 % | Intégration + provision commissions |
 | Formation des 20 salariés | 700 € | 3,5 % | 2 sessions de 2 h + documentation |
