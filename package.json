@@ -1,12 +1,14 @@
 {
-  "name": "t3-3b6b0adc-77263005fe0f6e84",
+  "name": "basic-it-site",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "bun scripts/dev.mjs",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --import ./tests/register.mjs --test tests/*.test.mjs",
+    "test:integration": "node --import ./tests/register.mjs --test tests/integration/*.test.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

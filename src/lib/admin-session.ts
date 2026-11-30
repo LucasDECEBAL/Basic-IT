@@ -20,14 +20,11 @@ export function parseAdminSession(
 ): AdminSession | null {
   if (!value) return null;
 
-  const parts = value.split(".");
-  if (parts.length !== 2) return null;
+  const match = /^(\d{13})\.([a-f0-9]{64})$/.exec(value);
+  if (!match) return null;
 
-  const [expiresRaw, signature] = parts;
-  if (!expiresRaw || !signature) return null;
+  const expiresAt = Number(match[1]);
+  if (expiresAt <= now) return null;
 
-  const expiresAt = Number(expiresRaw);
-  if (!Number.isFinite(expiresAt) || expiresAt <= now) return null;
-
-  return { expiresAt, signature };
+  return { expiresAt, signature: match[2] };
 }

@@ -42,7 +42,7 @@ export async function GET(
 
     // Fallback when the webhook is delayed: Stripe Checkout has already
     // redirected the visitor here, so we can verify the session ourselves.
-    if (booking.status === "pending" && sessionId) {
+    if ((booking.status === "pending" || booking.status === "expired") && sessionId) {
       try {
         const session = await getStripe().checkout.sessions.retrieve(sessionId);
         const belongsToBooking =

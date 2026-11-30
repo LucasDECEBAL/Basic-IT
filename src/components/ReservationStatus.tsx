@@ -28,6 +28,10 @@ export function ReservationStatus() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
   const sessionId = searchParams.get("session_id");
+  return <ReservationLookup key={`${id ?? ""}:${sessionId ?? ""}`} id={id} sessionId={sessionId} />;
+}
+
+function ReservationLookup({ id, sessionId }: { id: string | null; sessionId: string | null }) {
   const [state, setState] = useState<LoadState>(() =>
     id ? { kind: "loading" } : { kind: "not_found" },
   );
@@ -36,6 +40,7 @@ export function ReservationStatus() {
     if (!id) return;
 
     let cancelled = false;
+    const controller = new AbortController();
     let timer: number | undefined;
 
     const load = async () => {
@@ -45,7 +50,7 @@ export function ReservationStatus() {
           : "";
         const response = await fetch(
           `/api/reservations/${encodeURIComponent(id)}${query}`,
-          { cache: "no-store" },
+          { cache: "no-store", signal: controller.signal },
         );
 
         if (response.status === 404) {
@@ -75,6 +80,7 @@ export function ReservationStatus() {
 
     return () => {
       cancelled = true;
+      controller.abort();
       window.clearTimeout(initial);
       if (timer) window.clearTimeout(timer);
     };

@@ -19,10 +19,10 @@ Résultat : l'accueil est saturé, les créneaux se remplissent mal et les prosp
 
 ## 2. Problème
 
-| Symptôme | Mesure | Conséquence |
+| Symptôme | Indicateur | Conséquence |
 |---|---|---|
 | Réservation en ligne impossible | 0 réservation web | Le client doit appeler pendant les heures d'ouverture |
-| Clients qui renoncent | **50 par semaine** | ≈ 200 / mois, ≈ 2 400 / an |
+| Clients qui renoncent | Hypothèse de **50 / semaine**, issue de l'accueil, à confirmer en semaine 1 | ≈ 200 / mois, ≈ 2 400 / an |
 | Appels manqués | ≈ 20 / jour | Leads perdus, accueil saturé |
 | Visibilité | Aucune présence web | Image dégradée face aux salles concurrentes |
 
@@ -31,14 +31,14 @@ Résultat : l'accueil est saturé, les créneaux se remplissent mal et les prosp
 Hypothèses à valider en semaine 1 par les entretiens clients :
 
 - Panier moyen d'une séance : **20 €**
-- 50 clients perdus / semaine × 20 € = **1 000 € / semaine**
+- Sur la base de l'hypothèse retenue : **1 000 € / semaine**
 - Soit **≈ 52 000 € de chiffre d'affaires manqué par an**
 
-**Retour sur investissement** : un budget de 20 000 € est amorti en **moins de 5 mois** de CA récupéré.
+**Retour sur investissement** : à raison de 4 000 € de chiffre d'affaires récupéré par mois, un budget de 20 000 € est amorti en **environ 5 mois**.
 
 ## 4. Pitch du projet
 
-> « Pour les sportifs qui ne pouvaient réserver qu'au téléphone, Basic IT est le site de réservation en ligne qui capte 50 clients par semaine, contrairement au standard saturé. »
+> « Pour les sportifs qui ne pouvaient réserver qu'au téléphone, Basic IT est le site de réservation en ligne qui évite de passer par un accueil saturé. »
 
 ### Le projet en six questions (QQQQCP)
 
@@ -49,14 +49,14 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 | **Où ?** | En ligne, sur `basicit.fr`. Projet mené au studio, Paris 11e. |
 | **Quand ?** | Du 4 janvier au 26 mars 2027, 12 semaines. Mise en ligne le 21 mars. |
 | **Comment ?** | Agile, 3 lots de 4 semaines, suivi Trello, budget 20 000 €. |
-| **Pourquoi ?** | 50 clients perdus par semaine faute de réservation en ligne, soit 52 000 € de CA manqué par an. |
+| **Pourquoi ?** | Récupérer les clients qui renoncent faute de réservation en ligne et réduire le chiffre d'affaires manqué. |
 | **Combien ?** | 20 000 € de budget, 30 jours-homme, marge de 10 % incluse. |
 
 ## 5. Objectifs
 
 | Objectif | Indicateur | Cible | Échéance |
 |---|---|---|---|
-| Rendre la réservation possible 24h/24 | Réservations en ligne / semaine | 50 puis 80 | S+4 / S+8 |
+| Rendre la réservation possible 24h/24 | Réservations en ligne / semaine | 50 puis 80 | S+4 / S+8 après la mise en ligne |
 | Récupérer les clients perdus | Clients récupérés / semaine | 30 (60 %) | 3 mois |
 | Désengorger l'accueil | Appels manqués / jour | −50 % | 1 mois |
 | Réduire les absences | Taux de no-show | ≤ 10 % | 1 mois |
@@ -74,6 +74,19 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 6. Emails automatiques : confirmation et rappel J-1.
 7. Site responsive (consultable depuis mobile via navigateur).
 8. Conformité : HTTPS, RGPD, mentions légales.
+
+### État du prototype
+
+Le prototype est une démonstration et ne couvre pas tout le MVP prévu. La règle projet reste l'annulation gratuite jusqu'à 24 h avant. Le site affiche 12 h et n'implémente aucune annulation.
+
+| Fonctionnalité prévue | État du prototype |
+|---|---|
+| Espace client | Absent : aucun historique ni espace connecté |
+| Annulation | Non implémentée : l'interface affiche 12 h au lieu de la règle projet de 24 h |
+| Export CSV | Absent : aucun export des réservations |
+| Rappel J-1 | Absent : aucun email automatique de rappel |
+| Profils admin | Absents : accès unique par mot de passe, sans comptes ni rôles distincts |
+| Abonnements | Absents : aucune souscription mensuelle dans le prototype |
 
 ### Hors périmètre
 
@@ -102,11 +115,13 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 | Rôle | Missions | Charge |
 |---|---|---|
 | Chef de projet interne | Cadrage, planning, budget, arbitrages, recette, soutenance | 8 j |
-| UX/UI Designer | Personas, parcours, maquettes, charte, tests utilisateurs | 6 j |
+| UX/UI Designer interne | Cadrage UX, parcours, tests utilisateurs, suivi de la prestation | 6 j |
 | Développeur front | Intégration responsive, pages, tunnel de réservation | 8 j |
 | Développeur back | Base de données, paiement, back-office, sauvegardes | 8 j |
 
 **Total : 30 jours-homme** valorisés à 300 €/jour.
+
+Répartition retenue : 8 + 6 + 8 + 8 = 30 jours-homme, soit 30 × 300 = 9 000 €. Les 6 jours du designer interne couvrent le cadrage UX, les parcours, les tests utilisateurs et le suivi. La prestation externe de 2 500 € produit les 8 écrans et la charte, en plus de ces jours internes.
 
 ## 9. Gouvernance
 
@@ -150,6 +165,6 @@ Règle d'arbitrage : **tout ce qui n'est pas dans le MVP est refusé** pendant l
 Le projet est réussi si, **3 mois après la mise en ligne** :
 
 - au moins **50 réservations par semaine** passent par le site ;
-- au moins **30 des 50 clients perdus** sont récupérés chaque semaine ;
+- au moins **30 clients estimés perdus** sont récupérés chaque semaine ;
 - les appels manqués à l'accueil ont **baissé de moitié** ;
 - le budget de 20 000 € n'est **pas dépassé**.
