@@ -75,6 +75,19 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 7. Site responsive (consultable depuis mobile via navigateur).
 8. Conformité : HTTPS, RGPD, mentions légales.
 
+### État du prototype
+
+Le prototype est une démonstration et ne couvre pas tout le MVP prévu. La règle projet reste l'annulation gratuite jusqu'à 24 h avant. Le site affiche 12 h et n'implémente aucune annulation.
+
+| Fonctionnalité prévue | État du prototype |
+|---|---|
+| Espace client | Absent : aucun historique ni espace connecté |
+| Annulation | Non implémentée : l'interface affiche 12 h au lieu de la règle projet de 24 h |
+| Export CSV | Absent : aucun export des réservations |
+| Rappel J-1 | Absent : aucun email automatique de rappel |
+| Profils admin | Absents : accès unique par mot de passe, sans comptes ni rôles distincts |
+| Abonnements | Absents : aucune souscription mensuelle dans le prototype |
+
 ### Hors périmètre
 
 | Élément | Décision | Raison |
