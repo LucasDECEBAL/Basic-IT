@@ -146,3 +146,15 @@ test("confirmBookingBySession confirme une réservation puis reste idempotent", 
   expect(second.newlyConfirmed).toBe(false);
   expect(second.booking).toEqual(first.booking);
 });
+
+test("expireBookingBySession libère une réservation pending", async () => {
+  const booking = await store.createPendingBooking(bookingInput());
+  const sessionId = "cs_test_expiration";
+  await store.attachStripeSession(booking.id, sessionId);
+
+  const expired = await store.expireBookingBySession(sessionId, booking.id);
+
+  expect(expired?.status).toBe("expired");
+  expect((await store.getAvailabilityCounts())[booking.slotId] ?? 0).toBe(0);
+  expect(await store.listBookings()).toHaveLength(0);
+});
