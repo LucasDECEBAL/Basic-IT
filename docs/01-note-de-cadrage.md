@@ -19,10 +19,10 @@ Résultat : l'accueil est saturé, les créneaux se remplissent mal et les prosp
 
 ## 2. Problème
 
-| Symptôme | Mesure | Conséquence |
+| Symptôme | Indicateur | Conséquence |
 |---|---|---|
 | Réservation en ligne impossible | 0 réservation web | Le client doit appeler pendant les heures d'ouverture |
-| Clients qui renoncent | **50 par semaine** | ≈ 200 / mois, ≈ 2 400 / an |
+| Clients qui renoncent | Hypothèse de **50 / semaine**, issue de l'accueil, à confirmer en semaine 1 | ≈ 200 / mois, ≈ 2 400 / an |
 | Appels manqués | ≈ 20 / jour | Leads perdus, accueil saturé |
 | Visibilité | Aucune présence web | Image dégradée face aux salles concurrentes |
 
@@ -31,14 +31,14 @@ Résultat : l'accueil est saturé, les créneaux se remplissent mal et les prosp
 Hypothèses à valider en semaine 1 par les entretiens clients :
 
 - Panier moyen d'une séance : **20 €**
-- 50 clients perdus / semaine × 20 € = **1 000 € / semaine**
+- Sur la base de l'hypothèse retenue : **1 000 € / semaine**
 - Soit **≈ 52 000 € de chiffre d'affaires manqué par an**
 
 **Retour sur investissement** : un budget de 20 000 € est amorti en **moins de 5 mois** de CA récupéré.
 
 ## 4. Pitch du projet
 
-> « Pour les sportifs qui ne pouvaient réserver qu'au téléphone, Basic IT est le site de réservation en ligne qui capte 50 clients par semaine, contrairement au standard saturé. »
+> « Pour les sportifs qui ne pouvaient réserver qu'au téléphone, Basic IT est le site de réservation en ligne qui évite de passer par un accueil saturé. »
 
 ### Le projet en six questions (QQQQCP)
 
@@ -49,7 +49,7 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 | **Où ?** | En ligne, sur `basicit.fr`. Projet mené au studio, Paris 11e. |
 | **Quand ?** | Du 4 janvier au 26 mars 2027, 12 semaines. Mise en ligne le 21 mars. |
 | **Comment ?** | Agile, 3 lots de 4 semaines, suivi Trello, budget 20 000 €. |
-| **Pourquoi ?** | 50 clients perdus par semaine faute de réservation en ligne, soit 52 000 € de CA manqué par an. |
+| **Pourquoi ?** | Récupérer les clients qui renoncent faute de réservation en ligne et réduire le chiffre d'affaires manqué. |
 | **Combien ?** | 20 000 € de budget, 30 jours-homme, marge de 10 % incluse. |
 
 ## 5. Objectifs
@@ -152,6 +152,6 @@ Règle d'arbitrage : **tout ce qui n'est pas dans le MVP est refusé** pendant l
 Le projet est réussi si, **3 mois après la mise en ligne** :
 
 - au moins **50 réservations par semaine** passent par le site ;
-- au moins **30 des 50 clients perdus** sont récupérés chaque semaine ;
+- au moins **30 clients estimés perdus** sont récupérés chaque semaine ;
 - les appels manqués à l'accueil ont **baissé de moitié** ;
 - le budget de 20 000 € n'est **pas dépassé**.

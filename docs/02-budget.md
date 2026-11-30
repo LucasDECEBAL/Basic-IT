@@ -40,9 +40,8 @@ Enveloppe maximale : **20 000 €**. Le total ci-dessous fait exactement 20 000 
 
 | Hypothèse | Valeur |
 |---|---|
-| Clients perdus par semaine | 50 |
 | Panier moyen | 20 € |
-| CA manqué par semaine | 1 000 € |
+| CA manqué par semaine (hypothèse) | 1 000 € |
 | CA manqué par an | ≈ 52 000 € |
 | Budget du projet | 20 000 € |
 | **Délai d'amortissement** | **< 5 mois** |
