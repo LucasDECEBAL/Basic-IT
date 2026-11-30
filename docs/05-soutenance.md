@@ -12,11 +12,11 @@
 | 10:00 – 11:00 | Chef de projet | Méthode agile, 3 lots, suivi Trello | Slide 12 | Le besoin bouge, le client voit tôt |
 | 11:00 – 12:15 | Dev back | Risques et sécurité / RGPD | Slide 13 | Aucune donnée bancaire stockée chez nous |
 | 12:15 – 13:30 | Designer | KPI attendus à 3 mois | Slide 14 | 50 réservations/semaine, −50 % d'appels |
-| 13:30 – 15:00 | Chef de projet | Conclusion + ouverture aux questions | Slide 15 | « Ce site n'est pas une dépense : c'est 30 clients par semaine. » |
+| 13:30 – 15:00 | Chef de projet | Fiche projet (laisser affichée) + conclusion | Slides 15-16 | « Ce site n'est pas une dépense : c'est 30 clients par semaine. » |
 
 > Si les questions sont **comprises** dans les 15 minutes : réduire la démo à 1 min 30 et garder 2 minutes de marge.
 
-## Trame de slides (15 slides)
+## Trame de slides (16 slides)
 
 1. Titre — Basic IT, le site web de la salle
 2. Le pitch en une phrase
@@ -32,7 +32,8 @@
 12. Méthode agile et suivi Trello
 13. Risques et RGPD
 14. KPI à 3 mois
-15. Conclusion
+15. Fiche projet — tout le projet en une page (à laisser affichée pendant les questions)
+16. Conclusion
 
 ## Script oral — 30 secondes
 

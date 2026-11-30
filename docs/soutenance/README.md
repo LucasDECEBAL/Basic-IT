@@ -63,7 +63,7 @@ Le script nécessite PowerPoint installé. Il supprime les animations existantes
 
 ## Contenu
 
-15 slides, alignées sur `docs/05-soutenance.md` :
+16 slides, alignées sur `docs/05-soutenance.md` :
 
 | Slide | Sujet | Temps |
 |---|---|---|
@@ -81,7 +81,8 @@ Le script nécessite PowerPoint installé. Il supprime les animations existantes
 | 12 | Méthode agile et suivi Trello | 1 min |
 | 13 | Risques | 1 min 15 |
 | 14 | KPI | 1 min 15 |
-| 15 | Conclusion | 1 min 30 |
+| 15 | Fiche projet (à laisser affichée) | 30 s |
+| 16 | Conclusion | 1 min 30 |
 
 Chaque slide contient des **notes de présentateur** (touche `S`) avec le script et les réponses aux questions probables.
 
@@ -99,7 +100,7 @@ Trois captures réelles, prises sur le site en local (`bun dev`, Chrome headless
 
 ## Aperçus
 
-Captures des 15 slides, générées en 1280×720 dans `apercus/`.
+Captures des 16 slides, générées en 1280×720 dans `apercus/`.
 
 | # | Sujet | Fichier |
 |---|---|---|
@@ -117,13 +118,14 @@ Captures des 15 slides, générées en 1280×720 dans `apercus/`.
 | 12 | Méthode agile | [`slide-12.png`](apercus/slide-12.png) |
 | 13 | Risques | [`slide-13.png`](apercus/slide-13.png) |
 | 14 | KPI | [`slide-14.png`](apercus/slide-14.png) |
-| 15 | Conclusion | [`slide-15.png`](apercus/slide-15.png) |
+| 15 | Fiche projet | [`slide-15.png`](apercus/slide-15.png) |
+| 16 | Conclusion | [`slide-16.png`](apercus/slide-16.png) |
 
 Régénération (Chrome installé) :
 
 ```powershell
 $base = "file:///C:/Users/lucas/Desktop/Basic%20IT/Basic-IT/docs/soutenance/index.html"
-0..14 | ForEach-Object {
+0..15 | ForEach-Object {
   $n = "{0:D2}" -f ($_ + 1)
   & "C:\Program Files\Google\Chrome\Application\chrome.exe" `
     --headless=new --disable-gpu --hide-scrollbars --window-size=1280,720 `

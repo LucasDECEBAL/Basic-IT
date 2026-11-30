@@ -626,3 +626,65 @@
   font-size: 0.48em;
   line-height: 1.4;
 }
+
+/* --- fiche projet (3 colonnes) --- */
+
+.reveal .fiche {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 0.5em;
+}
+
+.reveal .fiche .col {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px 16px;
+}
+
+.reveal .fiche h4 {
+  font-size: 0.4em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sage-ink);
+  margin: 0.85em 0 0.3em;
+  font-weight: 700;
+}
+
+.reveal .fiche h4:first-child {
+  margin-top: 0;
+}
+
+.reveal .fiche p,
+.reveal .fiche li {
+  font-size: 0.33em;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0;
+}
+
+.reveal .fiche ul {
+  margin: 0;
+  padding-left: 0.9em;
+}
+
+.reveal .fiche li {
+  margin-bottom: 0.15em;
+}
+
+.reveal .fiche li::marker {
+  color: var(--sage);
+}
+
+.reveal .fiche strong {
+  color: var(--forest);
+}
+
+.reveal .fiche .refus {
+  margin-top: 0.35em;
+  padding-left: 0.55em;
+  border-left: 2px solid var(--sage);
+  color: var(--sage-ink);
+  font-style: italic;
+}
