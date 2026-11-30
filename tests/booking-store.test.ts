@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import type { CreateBookingInput } from "../src/lib/server/booking-store";
-import { buildDays } from "../src/lib/sessions";
+import { buildDays, CAPACITY, demoBooked } from "../src/lib/sessions";
 
 type BookingStore = typeof import("../src/lib/server/booking-store");
 
@@ -94,4 +94,24 @@ test("createPendingBooking refuse un créneau le dimanche", async () => {
     message: "Le studio est fermé le dimanche.",
     status: 400,
   });
+});
+
+test("createPendingBooking refuse un créneau une fois la capacité atteinte", async () => {
+  const dateIso = nextOpenDate();
+  const slotIndex = 0;
+  const baseline = demoBooked(dateIso, slotIndex);
+  const seatsToBook = CAPACITY - baseline;
+
+  for (let index = 0; index < seatsToBook; index += 1) {
+    await store.createPendingBooking(bookingInput({ dateIso }));
+  }
+
+  await expect(store.createPendingBooking(bookingInput({ dateIso }))).rejects.toMatchObject({
+    code: "SLOT_FULL",
+    message: "Ce créneau est complet.",
+    status: 409,
+  });
+
+  const counts = await store.getAvailabilityCounts();
+  expect(counts[`${dateIso}-${slotIndex}`] ?? 0).toBe(seatsToBook);
 });
