@@ -158,3 +158,25 @@ test("expireBookingBySession libère une réservation pending", async () => {
   expect((await store.getAvailabilityCounts())[booking.slotId] ?? 0).toBe(0);
   expect(await store.listBookings()).toHaveLength(0);
 });
+
+test("deleteBooking refuse de supprimer une réservation pending", async () => {
+  const booking = await store.createPendingBooking(bookingInput());
+
+  await expect(store.deleteBooking(booking.id)).rejects.toMatchObject({
+    code: "INVALID",
+    message: "Cette réservation attend un paiement. Elle se libérera automatiquement.",
+    status: 409,
+  });
+  expect(await store.listBookings()).toEqual([booking]);
+});
+
+test("clearBookings est bloqué lorsqu'une réservation pending existe", async () => {
+  const booking = await store.createPendingBooking(bookingInput());
+
+  await expect(store.clearBookings()).rejects.toMatchObject({
+    code: "INVALID",
+    message: "Des paiements sont en attente. Attendez leur confirmation ou leur expiration.",
+    status: 409,
+  });
+  expect(await store.listBookings()).toEqual([booking]);
+});
