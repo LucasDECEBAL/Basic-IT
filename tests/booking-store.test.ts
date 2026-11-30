@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { randomUUID } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import type { CreateBookingInput } from "../src/lib/server/booking-store";
+import { buildDays } from "../src/lib/sessions";
+
+type BookingStore = typeof import("../src/lib/server/booking-store");
+
+let store: BookingStore;
+let temporaryDirectory: string;
+let previousBookingsFile: string | undefined;
+
+beforeEach(async () => {
+  previousBookingsFile = process.env.BOOKINGS_FILE;
+  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "basic-it-booking-store-"));
+  process.env.BOOKINGS_FILE = path.join(temporaryDirectory, "bookings.json");
+  store = (await import(
+    `../src/lib/server/booking-store.ts?test=${randomUUID()}`
+  )) as BookingStore;
+});
+
+afterEach(async () => {
+  if (previousBookingsFile === undefined) {
+    delete process.env.BOOKINGS_FILE;
+  } else {
+    process.env.BOOKINGS_FILE = previousBookingsFile;
+  }
+  await rm(temporaryDirectory, { recursive: true, force: true });
+});
+
+function nextOpenDate() {
+  const day = buildDays().slice(1).find((candidate) => !candidate.closed);
+  if (!day) throw new Error("Aucune date ouverte trouvée.");
+  return day.iso;
+}
+
+function nextSunday() {
+  const day = buildDays().find((candidate) => candidate.closed);
+  if (!day) throw new Error("Aucun dimanche trouvé.");
+  return day.iso;
+}
+
+function bookingInput(overrides: Partial<CreateBookingInput> = {}): CreateBookingInput {
+  return {
+    dateIso: nextOpenDate(),
+    time: "07:15",
+    name: "Camille Test",
+    email: "camille@example.com",
+    phone: "0612345678",
+    ...overrides,
+  };
+}
+
+test("createPendingBooking enregistre une réservation visible par listBookings", async () => {
+  const booking = await store.createPendingBooking(bookingInput());
+
+  expect(booking.status).toBe("pending");
+  expect(booking.expiresAt).toBeDefined();
+  expect(await store.listBookings()).toEqual([booking]);
+});
+
+test("createPendingBooking refuse un nom, un email ou un téléphone invalide", async () => {
+  await expect(
+    store.createPendingBooking(bookingInput({ name: "A" })),
+  ).rejects.toMatchObject({
+    code: "INVALID",
+    message: "Indiquez un nom complet valide.",
+    status: 400,
+  });
+  await expect(
+    store.createPendingBooking(bookingInput({ email: "email-invalide" })),
+  ).rejects.toMatchObject({
+    code: "INVALID",
+    message: "Indiquez un email valide.",
+    status: 400,
+  });
+  await expect(
+    store.createPendingBooking(bookingInput({ phone: "123" })),
+  ).rejects.toMatchObject({
+    code: "INVALID",
+    message: "Indiquez un téléphone valide.",
+    status: 400,
+  });
+});
+
+test("createPendingBooking refuse un créneau le dimanche", async () => {
+  await expect(
+    store.createPendingBooking(bookingInput({ dateIso: nextSunday() })),
+  ).rejects.toMatchObject({
+    code: "INVALID",
+    message: "Le studio est fermé le dimanche.",
+    status: 400,
+  });
+});
