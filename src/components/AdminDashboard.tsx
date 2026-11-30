@@ -134,6 +134,13 @@ export function AdminDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <a
+            href="/api/admin/bookings/export"
+            download
+            className="inline-flex items-center rounded-full border border-field bg-white px-4 py-2.5 text-sm font-medium text-forest transition-colors hover:bg-bone"
+          >
+            Exporter en CSV
+          </a>
           {bookings.length > 0 ? (
             confirmClear ? (
               <span className="flex items-center gap-3 text-sm">
