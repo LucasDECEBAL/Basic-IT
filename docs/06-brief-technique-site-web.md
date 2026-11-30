@@ -11,10 +11,14 @@ Il décrit **ce qu'il faut livrer**, pas comment coder.
 |---|---|
 | Site | `basicit.fr` (nom de domaine à réserver) |
 | Type | Site vitrine + réservation en ligne + back-office |
-| Techno imposée | Aucune — CMS recommandé (WordPress ou équivalent) pour que les salariés soient autonomes |
+| Techno retenue | Next.js sur mesure (App Router, TypeScript) |
 | Mobile | Responsive obligatoire, pas d'application |
 | Langue | Français |
-| Mise en ligne | **Semaine 11 — 21 mars 2027** (gel des fonctionnalités le 7 mars) |
+| Mise en ligne | **Semaine 11, 21 mars 2027** (gel des fonctionnalités le 7 mars) |
+
+### Décision technique
+
+Next.js sur mesure est retenu pour intégrer le paiement Stripe, maîtriser complètement le tunnel de réservation et éviter une licence de CMS. WordPress n'est donc plus recommandé pour ce prototype.
 
 ## 2. Pages publiques
 
