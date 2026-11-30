@@ -115,3 +115,14 @@ test("createPendingBooking refuse un créneau une fois la capacité atteinte", a
   const counts = await store.getAvailabilityCounts();
   expect(counts[`${dateIso}-${slotIndex}`] ?? 0).toBe(seatsToBook);
 });
+
+test("une réservation pending expirée n'est plus comptée dans les disponibilités", async () => {
+  const booking = await store.createPendingBooking(bookingInput(), -1);
+
+  expect(new Date(booking.expiresAt ?? "").getTime()).toBeLessThan(Date.now());
+
+  const counts = await store.getAvailabilityCounts();
+  expect(counts[booking.slotId] ?? 0).toBe(0);
+  expect(await store.listBookings()).toHaveLength(0);
+  expect((await store.getBookingById(booking.id))?.status).toBe("expired");
+});
