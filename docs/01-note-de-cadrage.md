@@ -56,7 +56,7 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 
 | Objectif | Indicateur | Cible | Échéance |
 |---|---|---|---|
-| Rendre la réservation possible 24h/24 | Réservations en ligne / semaine | 50 puis 80 | S+4 / S+8 |
+| Rendre la réservation possible 24h/24 | Réservations en ligne / semaine | 50 puis 80 | S+4 / S+8 après la mise en ligne |
 | Récupérer les clients perdus | Clients récupérés / semaine | 30 (60 %) | 3 mois |
 | Désengorger l'accueil | Appels manqués / jour | −50 % | 1 mois |
 | Réduire les absences | Taux de no-show | ≤ 10 % | 1 mois |
