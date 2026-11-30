@@ -22,13 +22,12 @@ Enveloppe maximale : **20 000 €**. Le total ci-dessous fait exactement 20 000 
 | Rôle | Jours | Coût |
 |---|---:|---:|
 | Chef de projet | 8 | 2 400 € |
-| UX/UI Designer (interne, hors prestation) | — | — |
+| UX/UI Designer (interne) | 6 | 1 800 € |
 | Développeur front | 8 | 2 400 € |
 | Développeur back | 8 | 2 400 € |
-| Réserve technique | 6 | 1 800 € |
 | **Total** | **30** | **9 000 €** |
 
-> Le poste design de 2 500 € correspond à une prestation externe ponctuelle ; le reste du design est porté en interne.
+> Le poste design de 2 500 € correspond à une prestation externe qui produit les 8 écrans et la charte. Elle s'ajoute aux 6 jours internes de cadrage UX, de parcours, de tests utilisateurs et de suivi.
 
 ## Règles de gestion
 

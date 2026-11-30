@@ -102,11 +102,13 @@ Hypothèses à valider en semaine 1 par les entretiens clients :
 | Rôle | Missions | Charge |
 |---|---|---|
 | Chef de projet interne | Cadrage, planning, budget, arbitrages, recette, soutenance | 8 j |
-| UX/UI Designer | Personas, parcours, maquettes, charte, tests utilisateurs | 6 j |
+| UX/UI Designer interne | Cadrage UX, parcours, tests utilisateurs, suivi de la prestation | 6 j |
 | Développeur front | Intégration responsive, pages, tunnel de réservation | 8 j |
 | Développeur back | Base de données, paiement, back-office, sauvegardes | 8 j |
 
 **Total : 30 jours-homme** valorisés à 300 €/jour.
+
+Répartition retenue : 8 + 6 + 8 + 8 = 30 jours-homme, soit 30 × 300 = 9 000 €. Les 6 jours du designer interne couvrent le cadrage UX, les parcours, les tests utilisateurs et le suivi. La prestation externe de 2 500 € produit les 8 écrans et la charte, en plus de ces jours internes.
 
 ## 9. Gouvernance
 
