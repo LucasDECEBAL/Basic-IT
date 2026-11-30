@@ -385,7 +385,7 @@ export default function Home() {
                   {[
                     "Confirmation immédiate, code unique",
                     "8 places maximum par séance",
-                    "Annulation gratuite jusqu'à 12 h avant",
+                    "Annulation gratuite jusqu'à 24 h avant",
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-3">
                       <span
